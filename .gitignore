@@ -1,5 +1,7 @@
 ./target/
 ./bin/
 ./.context/
-/.context
-/target
+./.agency/
+/.context/
+/.agency/
+/target/

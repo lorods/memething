@@ -194,6 +194,8 @@ public class Main {
 				: new Scanner(System.in);
 		while (selecaoEscolhaMenu != -1) {
 			selecaoEscolhaMenu = encaminharOpcaoMenu(escaneadr, txtcomatr);
+			if (selecaoEscolhaMenu == -3)
+				System.out.printf("Criação de meme cancelada. Menu principal será reaberto.\n");
 		}
 		escaneadr.close();
 	}
@@ -211,7 +213,9 @@ public class Main {
 			escaneadr.nextLine();
 		}
 		selecaoMenu = escaneadr.nextByte();
-		escaneadr.nextLine();
+		if (escaneadr.hasNextLine()) {
+			escaneadr.nextLine();
+		}
 		selecaoMenu--;
 		OpcaoValidaMenu[] conjOpc = OpcaoValidaMenu.values();
 		OpcaoValidaMenu opcao = (selecaoMenu >= 0 && selecaoMenu < (conjOpc.length - 1)) ? conjOpc[selecaoMenu]
@@ -229,8 +233,12 @@ public class Main {
 							: "padrão do programa (".concat(COR_FNT_PADRAO).concat(")"));
 			BufferedImage imgaleat = obterImgAleatoria(conjArtefato.getConjimg(), conjArtefato.getLsarq(),
 					conjArtefato.temRevisaoativ(), escaneadr);
+			if (imgaleat == null)
+				return -3;
 			String frasesel = obterFraseAleatoria(conjArtefato.getConjlegend(), conjArtefato.temRevisaoativ(),
 					escaneadr);
+			if (frasesel == null)
+				return -3;
 			txtComAtr = new AttributedString(frasesel);
 			txtComAtr.addAttributes(conjatr, 0, frasesel.length());
 			Graphics ctxgrafimg = desenharStringEmImg(imgaleat, frasesel, conjArtefato.getLadoedicaovert(),
@@ -250,6 +258,8 @@ public class Main {
 		case DEFINIR_FNT_NA_MEM -> {
 			System.out
 					.printf("Insira ao lado o nome da fonte tipográfica para a legenda do meme (por exemplo, Arial): ");
+			if (!escaneadr.hasNextLine())
+				return -1;
 			String nomefamiliafnt = escaneadr.nextLine();
 			boolean fntdisponivel = aferirDisponibilidadeFnt(nomefamiliafnt);
 			if (!fntdisponivel) {
@@ -260,6 +270,8 @@ public class Main {
 		case DEFINIR_COR_FNT_NA_MEM -> {
 			System.out.printf(
 					"Insira ao lado a cor EM INGLÊS da fonte tipográfica para a legenda do meme (por exemplo, \"red\"): ");
+			if (!escaneadr.hasNextLine())
+				return -1;
 			String nomecorfnt = escaneadr.nextLine();
 			Color cordisponivel = procurarFntLocal(nomecorfnt);
 			if (cordisponivel == null)
@@ -328,8 +340,6 @@ public class Main {
 						File dirimg = new File(lsarg[i]);
 						lsarq = aferirItemFilho(dirimg);
 						if (lsarq == null) {
-							System.out.printf(
-									"[ERRO FATAL] O diretório-alvo de escrita não é passível de leitura. Operação abortada.");
 							return null;
 						} else if (lsarq.length == 0) {
 							System.out.printf(
@@ -452,26 +462,26 @@ public class Main {
 	}
 
 	static File[] aferirItemFilho(File dirimg) {
-		File ancestral = dirimg.isAbsolute() ? dirimg.getParentFile().getAbsoluteFile() : dirimg;
-		while ((ancestral = ancestral.getParentFile()) != null && !ancestral.exists()) {
-		}
-		boolean temPermissao = (ancestral != null && Files.isReadable(ancestral.toPath()));
-		if (!temPermissao) {
-			System.out.print("[ERRO FATAL] O diretório-pai "
-					.concat(ancestral != null ? ancestral.getAbsolutePath() : new String())
-					.concat(" não é passível de escrita.\n"));
+		if (dirimg == null || !dirimg.isDirectory()) {
 			return null;
 		}
-		File[] conjArqValid = new File[0], conjArqValidAux = dirimg.listFiles((dir, name) -> !name.equals("out"));
+		File dirAlvo = dirimg.getAbsoluteFile();
+		File[] conjArqValidAux = Files.isReadable(dirAlvo.toPath())
+				? dirAlvo.listFiles((dir, name) -> !name.equals("out"))
+				: null;
+		if (conjArqValidAux == null) {
+			System.out.printf("[ERRO FATAL] O diretório de imagens %s não é passível de leitura. Operação abortada.\n",
+					dirAlvo.getAbsolutePath());
+			return null;
+		}
+		File[] conjArqValid = new File[0];
 		File arq;
-		if (conjArqValidAux != null) {
-			for (int i = 0; i < conjArqValidAux.length; i++) {
-				arq = conjArqValidAux[i];
-				if (arq.isFile()) {
-					conjArqValid = conjArqValid.length == 0 ? new File[1]
-							: Arrays.copyOf(conjArqValid, (conjArqValid.length + 1));
-					conjArqValid[(conjArqValid.length - 1)] = arq;
-				}
+		for (int i = 0; i < conjArqValidAux.length; i++) {
+			arq = conjArqValidAux[i];
+			if (arq.isFile()) {
+				conjArqValid = conjArqValid.length == 0 ? new File[1]
+						: Arrays.copyOf(conjArqValid, (conjArqValid.length + 1));
+				conjArqValid[(conjArqValid.length - 1)] = arq;
 			}
 		}
 		return conjArqValid;
@@ -548,8 +558,11 @@ public class Main {
 		 * ); leitorarq.close(); return null; } conjlegend =
 		 * linhasincroniz.split(DELIMIT_FRASE); }
 		 */
-		if (conjlegend.length == COMPRIM_RECUSADO_VET_STR)
+		if (conjlegend.length == COMPRIM_RECUSADO_VET_STR) {
+			System.out.printf(
+					"[ERRO FATAL] O arquivo de legendas contém apenas espaços e/ou delimitadores (\";\"). Abortada a execução.");
 			return null;
+		}
 		return conjlegend;
 	}
 
@@ -567,6 +580,8 @@ public class Main {
 				System.out.print("A imagem aleatória selecionada está no caminho "
 						.concat(lsarq[aleatsegur].getAbsolutePath())
 						.concat(". Você deseja continuar com ela? Digite \"não\" se não quiser, caso contrário \"sim\" ou qualquer outro valor: "));
+				if (!escaneadr.hasNextLine())
+					return null;
 				String decisaorev = escaneadr.nextLine();
 				decisaorev = decisaorev.toLowerCase(Locale.ROOT);
 				if (decisaorev.contains("\u0020")) {
@@ -579,7 +594,7 @@ public class Main {
 		}
 		BufferedImage imgorig = conjamostraimg[aleatsegur];
 		BufferedImage imgcopia = new BufferedImage(imgorig.getWidth(), imgorig.getHeight(),
-				imgorig.getType() != 0 ? imgorig.getType() : BufferedImage.TYPE_INT_ARGB);
+				BufferedImage.TYPE_INT_ARGB);
 		Graphics g = imgcopia.createGraphics();
 		g.drawImage(imgorig, 0, 0, null);
 		g.dispose();
@@ -594,6 +609,8 @@ public class Main {
 				System.out.printf(
 						"A frase aleatória selecionada é %s. Você deseja continuar com ela? Digite \"não\" se não quiser, caso contrário \"sim\" ou qualquer outro valor: ",
 						conjlegend[indAleatSegur]);
+				if (!escaneadr.hasNextLine())
+					return null;
 				String decisaorev = escaneadr.nextLine();
 				decisaorev = decisaorev.toLowerCase(Locale.ROOT);
 				if (decisaorev.contains("\u0020")) {
