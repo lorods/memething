@@ -401,12 +401,12 @@ public class Main {
 					if (new File(lsarg[i]).isFile()) {
 						conjlegend = validarArqFrase(lsarg[i]);
 						if (conjlegend == null || conjlegend[0] == null)
-							break;
+							return null;
 						System.out.printf("\nStrings de frases: %s\n\n", resgatarStringDeArrComPontuacao(conjlegend));
 						argtemarqfrase = true;
 					} else {
 						System.out.printf("[ERRO FATAL] Arquivo de frases informado não existe.");
-						break;
+						return null;
 					}
 				}
 			}
@@ -457,7 +457,7 @@ public class Main {
 		}
 		boolean temPermissao = (ancestral != null && Files.isReadable(ancestral.toPath()));
 		if (!temPermissao) {
-			System.out.printf("[ERRO FATAL] O diretório-pai"
+			System.out.print("[ERRO FATAL] O diretório-pai "
 					.concat(ancestral != null ? ancestral.getAbsolutePath() : new String())
 					.concat(" não é passível de escrita.\n"));
 			return null;
@@ -564,7 +564,7 @@ public class Main {
 		for (;;) {
 			aleatsegur = obterIntAleatSegur(conjamostraimg.length);
 			if (revisaoativ) {
-				System.out.printf("A imagem aleatória selecionada está no caminho "
+				System.out.print("A imagem aleatória selecionada está no caminho "
 						.concat(lsarq[aleatsegur].getAbsolutePath())
 						.concat(". Você deseja continuar com ela? Digite \"não\" se não quiser, caso contrário \"sim\" ou qualquer outro valor: "));
 				String decisaorev = escaneadr.nextLine();
@@ -591,8 +591,9 @@ public class Main {
 		for (;;) {
 			indAleatSegur = obterIntAleatSegur(conjlegend.length);
 			if (revisaoAtiv) {
-				System.out.printf("A frase aleatória selecionada é ".concat(conjlegend[indAleatSegur]).concat(
-						". Você deseja continuar com ela? Digite \"não\" se não quiser, caso contrário \"sim\" ou qualquer outro valor: "));
+				System.out.printf(
+						"A frase aleatória selecionada é %s. Você deseja continuar com ela? Digite \"não\" se não quiser, caso contrário \"sim\" ou qualquer outro valor: ",
+						conjlegend[indAleatSegur]);
 				String decisaorev = escaneadr.nextLine();
 				decisaorev = decisaorev.toLowerCase(Locale.ROOT);
 				if (decisaorev.contains("\u0020")) {
@@ -678,8 +679,8 @@ public class Main {
 
 	private static void gravarImgEmArq(BufferedImage imgMeme, File arqAGravar) throws IOException {
 		System.out
-				.printf(ImageIO.write(imgMeme, "png", arqAGravar) != false ? "\nUm novo meme foi gravado com sucesso.\n"
-						: ("\nNão foi possível escrever a imagem no arquivo em "
+				.print(ImageIO.write(imgMeme, "png", arqAGravar) != false ? "\nUm novo meme foi gravado com sucesso.\n"
+						: ("\nNão foi possível escrever a imagem no arquivo em %s"
 								.concat(arqAGravar.getAbsolutePath().concat(".\n"))));
 	}
 
