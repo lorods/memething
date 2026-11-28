@@ -14,7 +14,9 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
+import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.font.GlyphVector;
 import java.awt.font.TextAttribute;
@@ -653,22 +655,38 @@ public class Main {
 				: new Font(FNT_PADRAO, Font.BOLD, TAM_FNT_PADRAO);
 		if (atrcorfnt == null)
 			atrTxt.addAttribute(TextAttribute.FOREGROUND, Color.BLACK);
-		Graphics grafImg = imgAleat.getGraphics();
+		Graphics2D grafImg = imgAleat.createGraphics();
+		grafImg.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
 		FontMetrics inspetorFnt = grafImg.getFontMetrics(fntSis);
 		GlyphVector vetGlifo = fntSis.createGlyphVector(inspetorFnt.getFontRenderContext(), frase);
-		float tamFntRedimens = (float) manipularTamFnt(vetGlifo.getOutline(0, 0), imgAleat, fntSis);
+		float tamFntRedimens = (float) manipularTamFnt(vetGlifo.getOutline(0, 0), inspetorFnt, frase, imgAleat, fntSis);
 		if (tamFntRedimens != 0) {
 			fntSis = fntSis.deriveFont(fntSis.getStyle(), tamFntRedimens);
 			inspetorFnt = grafImg.getFontMetrics(fntSis);
 		}
+		int largTxtFinal = inspetorFnt.stringWidth(frase);
+		int alturaTxtFinal = inspetorFnt.getAscent() + inspetorFnt.getDescent();
+		if (largTxtFinal > imgAleat.getWidth() || alturaTxtFinal > imgAleat.getHeight()) {
+			double razaoLarg = largTxtFinal > 0 ? imgAleat.getWidth() / (largTxtFinal * FATOR_MARG) : 1.0;
+			double razaoAlt = alturaTxtFinal > 0 ? imgAleat.getHeight() / (alturaTxtFinal * FATOR_MARG) : 1.0;
+			float fatorAjuste = (float) Math.min(razaoLarg, razaoAlt);
+			if (fatorAjuste > 0 && fatorAjuste < 1.0f) {
+				fntSis = fntSis.deriveFont(fntSis.getStyle(), fntSis.getSize2D() * fatorAjuste);
+				inspetorFnt = grafImg.getFontMetrics(fntSis);
+			}
+		}
 		if (atrTxt != null)
 			atrTxt.addAttribute(TextAttribute.FONT, fntSis);
 		int margVert = (int) (imgAleat.getHeight() * (FATOR_MARG - 1.0));
-		int[] posTxt = new int[] { calcPosicHorizonLegend(imgAleat.getWidth(), inspetorFnt.stringWidth(frase)),
-				LadoEditavelImg.BAIXO.toString().equals(ladoVertEscrita)
-						? Math.max(inspetorFnt.getAscent(), imgAleat.getHeight() - inspetorFnt.getDescent() - margVert)
-						: Math.min(margVert + inspetorFnt.getAscent(),
-								imgAleat.getHeight() - inspetorFnt.getDescent()) };
+		int limSupY = inspetorFnt.getAscent();
+		int limInfY = imgAleat.getHeight() - inspetorFnt.getDescent();
+		int posY = (limSupY <= limInfY)
+				? (LadoEditavelImg.BAIXO.toString().equals(ladoVertEscrita) ? Math.max(limSupY, limInfY - margVert)
+						: Math.min(limInfY, limSupY + margVert))
+				: Math.max(0, Math.min(imgAleat.getHeight(),
+						(imgAleat.getHeight() + limSupY - inspetorFnt.getDescent()) / 2));
+		int[] posTxt = new int[] {
+				Math.max(0, calcPosicHorizonLegend(imgAleat.getWidth(), inspetorFnt.stringWidth(frase))), posY };
 		grafImg.setFont(fntSis);
 		grafImg.setColor(Color.BLACK);
 		if (atrTxt == null) {
@@ -702,7 +720,16 @@ public class Main {
 	}
 
 	static double manipularTamFnt(Shape contorno, BufferedImage imgamostra, Font fntsis) {
+		return manipularTamFnt(contorno, null, null, imgamostra, fntsis);
+	}
+
+	static double manipularTamFnt(Shape contorno, FontMetrics inspetorfnt, String frase, BufferedImage imgamostra,
+			Font fntsis) {
 		double largtxtnormal = contorno.getBounds2D().getWidth(), alturatxtnormal = contorno.getBounds2D().getHeight();
+		if (inspetorfnt != null && frase != null) {
+			largtxtnormal = Math.max(largtxtnormal, inspetorfnt.stringWidth(frase));
+			alturatxtnormal = Math.max(alturatxtnormal, inspetorfnt.getAscent() + inspetorfnt.getDescent());
+		}
 		int largimg = imgamostra.getWidth();
 		int alturaimg = imgamostra.getHeight();
 		if (largtxtnormal <= 0 || alturatxtnormal <= 0) {
