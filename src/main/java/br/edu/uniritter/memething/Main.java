@@ -39,7 +39,6 @@ public class Main {
 	}
 
 	protected static class OperacaoComMeme {
-		private BufferedImage[] conjImgOperacional;
 		private String[] conjLegendOperacional;
 		private String ladoEdicaoVertOperacional, dirEscrita, nmArqEscrita;
 		private boolean revisaoOperacionalAtiv;
@@ -51,8 +50,7 @@ public class Main {
 
 		}
 
-		protected OperacaoComMeme(BufferedImage[] conjimg, String[] conjlegend) {
-			this.conjImgOperacional = conjimg;
+		protected OperacaoComMeme(String[] conjlegend) {
 			this.conjLegendOperacional = conjlegend;
 		}
 
@@ -60,22 +58,13 @@ public class Main {
 			this.revisaoOperacionalAtiv = revisaoativ;
 		}
 
-		protected OperacaoComMeme(BufferedImage[] conjimg, String[] conjlegend, String ladoeditvert, String direscrita,
-				String nmarqescrit, boolean revisaoativ) {
-			this.conjImgOperacional = conjimg;
+		protected OperacaoComMeme(String[] conjlegend, String ladoeditvert, String direscrita, String nmarqescrit,
+				boolean revisaoativ) {
 			this.conjLegendOperacional = conjlegend;
 			this.ladoEdicaoVertOperacional = ladoeditvert;
 			this.dirEscrita = direscrita;
 			this.nmArqEscrita = nmarqescrit;
 			this.revisaoOperacionalAtiv = revisaoativ;
-		}
-
-		protected BufferedImage[] getConjImg() {
-			return conjImgOperacional;
-		}
-
-		protected void setConjimg(BufferedImage[] conjimg) {
-			this.conjImgOperacional = conjimg;
 		}
 
 		protected String[] getConjlegend() {
@@ -191,7 +180,8 @@ public class Main {
 			TAM_MIN_KB_ARQ_IMG = new BigDecimal("0.008"), TAM_MAX_KB_ARQ_STR = new BigDecimal(32),
 			TAM_MIN_KB_ARQ_STR = new BigDecimal("0.002"), FATR_B_CONVERSAO = new BigDecimal(1000);
 	private static final SecureRandom ALEAT_SEGUR = new SecureRandom();
-	private static final DateTimeFormatter FMTDR_PARA_SELO_ATUAL = DateTimeFormatter.ofPattern("ddMMyyyy_HHmmss");
+	private static final DateTimeFormatter FMTDR_PARA_SELO_ATUAL = DateTimeFormatter.ofPattern("ddMMyyyy_HHmmss")
+			.withZone(ZoneId.systemDefault());
 	private static OperacaoComMeme conjArtefato;
 	private static short indImgSelec;
 
@@ -259,8 +249,8 @@ public class Main {
 							: "padrão do programa (".concat(FNT_PADRAO).concat(")"),
 					corFntUsuario != null ? corFntUsuario.toString()
 							: "padrão do programa (".concat(COR_FNT_PADRAO).concat(")"));
-			BufferedImage imgAleat = obterImgAleatoria(conjArtefato.getConjImg(), conjArtefato.getLsarq(),
-					conjArtefato.temRevisaoAtiv(), escaneadr);
+			BufferedImage imgAleat = obterImgAleatoria(conjArtefato.getLsarq(), conjArtefato.temRevisaoAtiv(),
+					escaneadr);
 			if (imgAleat == null)
 				return SINAL_CANCELAMENTO;
 			String fraseSel = obterFraseAleatoria(conjArtefato.getConjlegend(), conjArtefato.temRevisaoAtiv(),
@@ -272,10 +262,10 @@ public class Main {
 			Graphics ctxgrafimg = desenharStringEmImg(imgAleat, fraseSel, conjArtefato.getLadoEdicaoVert(),
 					!txtComAtr.getIterator().getAllAttributeKeys().isEmpty() ? txtComAtr : null);
 			ctxgrafimg.dispose();
-			String seloAtualDtHr = FMTDR_PARA_SELO_ATUAL.withZone(ZoneId.systemDefault()).format(Instant.now());
+			String seloAtualDtHr = FMTDR_PARA_SELO_ATUAL.format(Instant.now());
 			String prefixDirEscrita = System.getProperty("user.home");
 			File arqParaEscrita = new File(prefixDirEscrita, ".memething/editado/meme_".concat(seloAtualDtHr)
-					.concat(conjArtefato.getFormatArqDeImgOperacional()[indImgSelec]));
+					.concat(".").concat(conjArtefato.getFormatArqDeImgOperacional()[indImgSelec]));
 			boolean arqEstaDisponivel = manipularArqSaida(arqParaEscrita);
 			if (arqEstaDisponivel) {
 				gravarImgEmArq(imgAleat, arqParaEscrita);
@@ -287,12 +277,12 @@ public class Main {
 					.printf("Insira ao lado o nome da fonte tipográfica para a legenda do meme (por exemplo, Arial): ");
 			if (!escaneadr.hasNextLine())
 				return SINAL_ABORTO_OPERACIONAL;
-			String nomefamiliafnt = escaneadr.nextLine();
-			boolean fntdisponivel = aferirDisponibilidadeFnt(nomefamiliafnt);
-			if (!fntdisponivel) {
+			String nomeBrutoFamiliaFnt = escaneadr.nextLine();
+			String fntDisponivel = procurarFntLocal(nomeBrutoFamiliaFnt);
+			if (fntDisponivel == null) {
 				System.out.printf("A fonte que você informou não pôde ser carregada de seu sistema.\n");
 			} else
-				txtComAtr.addAttribute(TextAttribute.FAMILY, nomefamiliafnt);
+				txtComAtr.addAttribute(TextAttribute.FAMILY, fntDisponivel);
 		}
 		case DEFINIR_COR_FNT_NA_MEM -> {
 			System.out.printf(
@@ -300,7 +290,7 @@ public class Main {
 			if (!escaneadr.hasNextLine())
 				return SINAL_ABORTO_OPERACIONAL;
 			String nomecorfnt = escaneadr.nextLine();
-			Color cordisponivel = procurarFntLocal(nomecorfnt);
+			Color cordisponivel = procurarCorFntLocal(nomecorfnt);
 			if (cordisponivel == null)
 				System.out.printf(
 						"A cor que você informou não pôde ser localizada. Certifique-se de escrever a cor em inglês.\n");
@@ -336,7 +326,6 @@ public class Main {
 
 	static boolean manipularComposicaoArg(String[] lsarg, int comprimReal) throws IOException {
 		boolean argTemArqFrase = false, argtemdirimg = false, ladoedicaoestadef = false, conjargestasuficiente = false;
-		BufferedImage[] conjimg = new BufferedImage[0];
 		String[] conjLegend = new String[0];
 		String ladoEdicaoVert = new String();
 		if (Arrays.asList(lsarg).contains(REVIEW_MODE_FLAG)) {
@@ -357,17 +346,17 @@ public class Main {
 		} else {
 			conjArtefato = new OperacaoComMeme(false);
 		}
-		File[] lsarq = new File[0];
+		File[] lsArq = new File[0];
 		for (int i = 1; i < comprimReal; i += 2) {
 			if (!argtemdirimg) {
 				if (lsarg[(i - 1)].equals(IMG_DIR_FLAG)) {
 					boolean temdir = new File(lsarg[i]).isDirectory();
 					if (temdir) {
 						File dirimg = new File(lsarg[i]);
-						lsarq = aferirItemFilho(dirimg);
-						if (lsarq == null) {
+						lsArq = aferirItemFilho(dirimg);
+						if (lsArq == null) {
 							return false;
-						} else if (lsarq.length == COMPRIM_RECUSADO_VET_ARQ) {
+						} else if (lsArq.length == COMPRIM_RECUSADO_VET_ARQ) {
 							System.out.printf(
 									"[ERRO FATAL] Não existe nenhum arquivo elegível na pasta informada. É necessário pelo menos um arquivo que seja uma imagem.");
 							return false;
@@ -375,9 +364,9 @@ public class Main {
 						BigDecimal[][] lsProp = new BigDecimal[0][0];
 						int indProp = 0;
 						BufferedImage imgLidaAtual;
-						for (int j = 0; j < lsarq.length; j++) {
-							BufferedImage[] conjImg = conjArtefato.getConjImg();
-							imgLidaAtual = conjImg[j];
+						String[] formatImgDeArq = new String[0];
+						for (int j = 0; j < lsArq.length; j++) {
+							imgLidaAtual = obterImgDeArq(lsArq[j], formatImgDeArq);
 							if (imgLidaAtual != null) {
 								indProp = lsProp.length;
 								if (lsProp.length == 0) {
@@ -391,8 +380,9 @@ public class Main {
 											BigDecimal.valueOf(imgLidaAtual.getWidth()),
 											BigDecimal.valueOf(imgLidaAtual.getHeight()) };
 								}
-								System.out.printf("Propriedades da imagem %s — tamanho, largura, altura:\n",
-										lsarq[j].getAbsolutePath());
+								System.out.printf(
+										"Imagem %s carregada com sucesso. Propriedades — tamanho, largura, altura:\n",
+										lsArq[j].getAbsolutePath());
 								String[] unid = new String[] { "KB", "px" };
 								System.out.printf("%s %s", lsProp[indProp][0].toPlainString(), unid[0]);
 								for (int k = 1; k < TOT_PROP_ELEM_IMG; k++) {
@@ -402,10 +392,7 @@ public class Main {
 							}
 						}
 						System.out.printf("\n");
-						for (int j = 0; j < conjimg.length; j++) {
-							System.out.printf("%s carregado com sucesso.\n", lsarq[j].getAbsolutePath());
-						}
-						if (conjimg.length >= COMPRIM_MIN_VET_IMG)
+						if (lsProp.length >= COMPRIM_MIN_VET_IMG)
 							argtemdirimg = true;
 						else {
 							System.out.printf("[ERRO FATAL] Diretório não contém imagens.");
@@ -442,8 +429,7 @@ public class Main {
 				}
 			}
 			if (argtemdirimg && argTemArqFrase) {
-				conjArtefato.setLsarq(lsarq);
-				conjArtefato.setConjimg(conjimg);
+				conjArtefato.setLsarq(lsArq);
 				conjArtefato.setConjlegend(conjLegend);
 
 				if (ladoedicaoestadef) {
@@ -493,83 +479,91 @@ public class Main {
 		File[] conjArqValid = new File[0];
 		File arq;
 		short limCarregavel = obterTotalCarregavelArq(conjArqValidAux.length);
-		String[] formatArqDeImg = new String[0];
-		String formatImgAtual;
 		BigDecimal[] tamArqKB = new BigDecimal[0];
-		BufferedImage[] conjImg = new BufferedImage[0];
-		BufferedImage imgLidaAtual;
-		for (int i = 0; limCarregavel > conjArqValid.length && i < conjArqValidAux.length; i++) {
+		int i = 0;
+		for (; limCarregavel > conjArqValid.length && i < conjArqValidAux.length; i++) {
 			arq = conjArqValidAux[i];
-			if (arq.isFile()) {
-				BigDecimal resultConvTam = converterValBParaKB(arq.length());
-				if (aferirAceitacaoBigDecParaImg(resultConvTam, true) == -1) {
-					System.out.printf(
-							"[AVISO] O arquivo %s não satisfaz o tamanho mínimo de imagem individual processado por este programa (%s KB = 8 B). Ele não será sorteado como base de meme.\n\n",
-							arq.getAbsolutePath(), TAM_MIN_KB_ARQ_IMG.toPlainString());
-					continue;
-				} else if (aferirAceitacaoBigDecParaImg(resultConvTam, false) == 1) {
-					System.out.printf(
-							"[AVISO] O arquivo %s excede o tamanho máximo de imagem individual processado por este programa (%s KB). Ele não será sorteado como base de meme.\n\n",
-							arq.getAbsolutePath(), TAM_MAX_KB_ARQ_IMG.toPlainString());
-					continue;
-				}
-				ImageInputStream entradaStream;
-				try {
-					entradaStream = ImageIO.createImageInputStream(arq);
-					if (entradaStream != null) {
-						Iterator<ImageReader> leitorIteracao = ImageIO.getImageReaders(entradaStream);
-						if (leitorIteracao.hasNext()) {
-							ImageReader leitorImgAtual = leitorIteracao.next();
-							formatImgAtual = leitorImgAtual.getFormatName();
-							if (formatImgAtual.length() == 0 || formatImgAtual == null) {
-								System.out.printf(
-										"[AVISO] Ignorando arquivo %s por não ter um formato identificável como imagem. Pode não ser uma imagem.\n",
-										arq.getAbsolutePath());
-								continue;
-							}
-							imgLidaAtual = leitorImgAtual.read(0);
-							formatArqDeImg = formatArqDeImg.length == 0 ? new String[1]
-									: Arrays.copyOf(formatArqDeImg, (formatArqDeImg.length + 1));
-							formatArqDeImg[(formatArqDeImg.length - 1)] = formatImgAtual;
-							conjImg = preencherOuConcatVet(conjImg, imgLidaAtual);
-							conjImg[(conjImg.length - 1)] = imgLidaAtual;
-							leitorImgAtual.dispose();
-						}
-					} else {
-						System.out.printf("Erro de permissão para o arquivo em %s.\n", arq.getAbsolutePath());
-						continue;
-					}
-					entradaStream.close();
-				} catch (IOException | IllegalArgumentException e) {
-					System.out.printf(
-							"Imagem da iteração atual (%s) não pôde ser lida com integridade. Verifique se não está corrompida.\n",
-							arq.getAbsolutePath());
-					continue;
-				}
-				conjArqValid = preencherOuConcatVet(conjArqValid, conjArqValid.length);
-				conjArqValid[(conjArqValid.length - 1)] = arq;
-				tamArqKB = tamArqKB.length == 0 ? new BigDecimal[1] : Arrays.copyOf(tamArqKB, (tamArqKB.length + 1));
-				tamArqKB[(tamArqKB.length - 1)] = resultConvTam;
+			if (!arq.isFile()) {
+				continue;
 			}
-			if (i == COMPRIM_MAX_VET_ARQ)
+			BigDecimal resultConvTam = converterValBParaKB(arq.length());
+			if (aferirAceitacaoBigDecParaImg(resultConvTam, true) == -1) {
 				System.out.printf(
-						"[AVISO] Capacidade de imagens carregáveis atingida (%i). Nenhuma imagem da pasta será acrescentada além desse número.\n",
-						COMPRIM_MAX_VET_ARQ);
+						"[AVISO] O arquivo %s não satisfaz o tamanho mínimo de imagem individual processado por este programa (%s KB = 8 B). Ele não será sorteado como base de meme.\n\n",
+						arq.getAbsolutePath(), TAM_MIN_KB_ARQ_IMG.toPlainString());
+				continue;
+			} else if (aferirAceitacaoBigDecParaImg(resultConvTam, false) == 1) {
+				System.out.printf(
+						"[AVISO] O arquivo %s excede o tamanho máximo de imagem individual processado por este programa (%s KB). Ele não será sorteado como base de meme.\n\n",
+						arq.getAbsolutePath(), TAM_MAX_KB_ARQ_IMG.toPlainString());
+				continue;
+			}
+			conjArqValid = preencherOuConcatVet(conjArqValid, arq, conjArqValid.length);
+			tamArqKB = tamArqKB.length == 0 ? new BigDecimal[1] : Arrays.copyOf(tamArqKB, (tamArqKB.length + 1));
+			tamArqKB[(tamArqKB.length - 1)] = resultConvTam;
 		}
-		conjArtefato.setFormatArqDeImgOperacional(formatArqDeImg);
+		if (conjArqValid.length == COMPRIM_MAX_VET_ARQ && i < conjArqValidAux.length)
+			System.out.printf(
+					"[AVISO] Capacidade de imagens carregáveis atingida (%d). Nenhuma imagem da pasta será acrescentada além desse número.\n",
+					COMPRIM_MAX_VET_ARQ);
 		conjArtefato.setTamArqKB(tamArqKB);
-		conjArtefato.setConjimg(conjImg);
 		return conjArqValid;
 	}
 
-	static BufferedImage[] preencherOuConcatVet(BufferedImage[] conjimg, BufferedImage imgLida) {
-		conjimg = conjimg.length == 0 ? new BufferedImage[1] : Arrays.copyOf(conjimg, (conjimg.length + 1));
-		conjimg[(conjimg.length - 1)] = imgLida;
-		return conjimg;
+	static BufferedImage obterImgDeArq(File arq, String[] formatArqDeImg) {
+		String formatImgAtual;
+		BufferedImage imgLidaAtual;
+		ImageReader leitorImgAtual = null;
+		try (ImageInputStream entradaStream = ImageIO.createImageInputStream(arq)) {
+			if (entradaStream == null) {
+				System.out.printf("[AVISO] Erro de permissão para o arquivo em %s.\n", arq.getAbsolutePath());
+				return null;
+			}
+			Iterator<ImageReader> leitorIteracao = ImageIO.getImageReaders(entradaStream);
+			if (!leitorIteracao.hasNext()) {
+				System.out.printf(
+						"[AVISO] Ignorando arquivo %s por não ter um formato identificável como imagem. Pode não ser uma imagem.\n",
+						arq.getAbsolutePath());
+				return null;
+			}
+			leitorImgAtual = leitorIteracao.next();
+			formatImgAtual = leitorImgAtual.getFormatName();
+			if (formatImgAtual == null || formatImgAtual.isEmpty()) {
+				System.out.printf(
+						"[AVISO] Ignorando arquivo %s por não ter um formato identificável como imagem. Pode não ser uma imagem.\n",
+						arq.getAbsolutePath());
+				return null;
+			}
+			leitorImgAtual.setInput(entradaStream, true, true);
+			imgLidaAtual = leitorImgAtual.read(0);
+			if (imgLidaAtual == null) {
+				System.out.printf(
+						"[AVISO] Imagem da iteração atual (%s) não pôde ser lida com integridade. Verifique se não está corrompida.\n",
+						arq.getAbsolutePath());
+				return null;
+			}
+		} catch (IllegalArgumentException | IOException e) {
+			System.out.printf(
+					"[AVISO] Imagem da iteração atual (%s) não pôde ser lida com integridade. Verifique se não está corrompida.\n",
+					arq.getAbsolutePath());
+			return null;
+		} finally {
+			if (leitorImgAtual != null) {
+				leitorImgAtual.dispose();
+			}
+		}
+		if (formatArqDeImg != null) {
+			formatArqDeImg = formatArqDeImg.length == 0 ? new String[1]
+					: Arrays.copyOf(formatArqDeImg, (formatArqDeImg.length + 1));
+			formatArqDeImg[(formatArqDeImg.length - 1)] = formatImgAtual;
+			conjArtefato.setFormatArqDeImgOperacional(formatArqDeImg);
+		}
+		return imgLidaAtual;
 	}
 
-	static File[] preencherOuConcatVet(File[] lsarq, int pos) {
+	static File[] preencherOuConcatVet(File[] lsarq, File arqAtual, int pos) {
 		lsarq = lsarq.length == 0 ? new File[1] : Arrays.copyOf(lsarq, (lsarq.length + 1));
+		lsarq[pos] = arqAtual;
 		return lsarq;
 	}
 
@@ -582,11 +576,11 @@ public class Main {
 		}
 		String[] conjlegend = new String[0];
 		boolean temcorte = false;
-		if (aferirAceitacaoBigDecParaLeg(new BigDecimal((arqLegend.length())).divide(FATR_B_CONVERSAO), true) == -1) {
+		BigDecimal valKB = converterValBParaKB(arqLegend.length());
+		if (aferirAceitacaoBigDecParaLeg(valKB, true) == -1) {
 			System.out.printf("[ERRO FATAL] O arquivo com legendas para o meme praticamente não possui texto.\n");
 			return null;
-		} else if (aferirAceitacaoBigDecParaLeg(new BigDecimal((arqLegend.length())).divide(FATR_B_CONVERSAO),
-				false) == 1) {
+		} else if (aferirAceitacaoBigDecParaLeg(valKB, false) == 1) {
 			System.out.printf(
 					"[AVISO] O arquivo com legendas para o meme possui um tamanho superior ao permitido. Ele será reduzido ao maior tamanho compatível por meio da exclusão das últimas frases.\n");
 			temcorte = true;
@@ -626,14 +620,13 @@ public class Main {
 				: resultConvTam.compareTo(TAM_MAX_KB_ARQ_STR);
 	}
 
-	static BufferedImage obterImgAleatoria(BufferedImage[] conjamostraimg, File[] lsarq, boolean revisaoativ,
-			Scanner escaneadr) {
+	static BufferedImage obterImgAleatoria(File[] lsArq, boolean revisaoativ, Scanner escaneadr) {
 		int aleatSegur;
 		for (;;) {
-			aleatSegur = obterNumAleatSegur(conjamostraimg.length);
+			aleatSegur = obterNumAleatSegur(lsArq.length);
 			if (revisaoativ) {
 				System.out.print("A imagem aleatória selecionada está no caminho "
-						.concat(lsarq[aleatSegur].getAbsolutePath())
+						.concat(lsArq[aleatSegur].getAbsolutePath())
 						.concat(". Você deseja continuar com ela? Digite \"não\" se não quiser, caso contrário \"sim\" ou qualquer outro valor: "));
 				if (!escaneadr.hasNextLine())
 					return null;
@@ -644,10 +637,12 @@ public class Main {
 			} else
 				break;
 		}
-		BufferedImage imgorig = conjamostraimg[aleatSegur];
+		BufferedImage imgorig = obterImgDeArq(lsArq[aleatSegur], null);
 		BufferedImage imgcopia = new BufferedImage(imgorig.getWidth(), imgorig.getHeight(),
-				(conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equals("JPEG")
-						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equals("BMP"))
+				(conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPEG")
+						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPG")
+						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("WBMP")
+						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("BMP"))
 								? BufferedImage.TYPE_INT_RGB
 								: BufferedImage.TYPE_INT_ARGB);
 		Graphics g = imgcopia.createGraphics();
@@ -681,19 +676,21 @@ public class Main {
 		return ALEAT_SEGUR.nextInt(comprim);
 	}
 
-	static boolean aferirDisponibilidadeFnt(String nomeFamiliaFnt) {
+	static String procurarFntLocal(String nomeFamiliaFnt) {
+		if (nomeFamiliaFnt == null)
+			return null;
 		nomeFamiliaFnt = nomeFamiliaFnt.strip();
 		if (nomeFamiliaFnt.length() == 0)
-			return false;
+			return null;
 		String[] bibFnt = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
 		for (String fntIter : bibFnt) {
 			if (fntIter.equalsIgnoreCase(nomeFamiliaFnt))
-				return true;
+				return fntIter;
 		}
-		return false;
+		return null;
 	}
 
-	static Color procurarFntLocal(String nomeCorFnt) {
+	static Color procurarCorFntLocal(String nomeCorFnt) {
 		if (nomeCorFnt == null)
 			return null;
 		try {
@@ -778,7 +775,7 @@ public class Main {
 	}
 
 	private static void gravarImgEmArq(BufferedImage imgMeme, File arqAGravar) throws IOException {
-		System.out.print(!(ImageIO.write(imgMeme, conjArtefato.getFormatArqDeImgOperacional()[indImgSelec], arqAGravar))
+		System.out.print((ImageIO.write(imgMeme, conjArtefato.getFormatArqDeImgOperacional()[indImgSelec], arqAGravar))
 				? "\nUm novo meme foi gravado com sucesso.\n"
 				: ("\nNão foi possível escrever a imagem no arquivo em "
 						.concat(arqAGravar.getAbsolutePath().concat(".\n"))));
