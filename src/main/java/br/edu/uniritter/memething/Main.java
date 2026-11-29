@@ -639,13 +639,17 @@ public class Main {
 				break;
 		}
 		BufferedImage imgOrig = obterImgDeArq(lsArq[aleatSegur], null);
-		BufferedImage imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(),
-				(conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPEG")
-						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPG")
-						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("WBMP")
-						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("BMP"))
-								? BufferedImage.TYPE_INT_RGB
-								: BufferedImage.TYPE_INT_ARGB);
+		BufferedImage imgCopia;
+		if((conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPEG")
+				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPG")
+				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("WBMP")
+				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("BMP"))) {
+			System.out.printf("Formato de imagem não possui canal alfa. Espectro de cores utilizado na imagem de saída será \"TYPE_INT_RGB\".\n.");
+			imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(),BufferedImage.TYPE_INT_RGB);
+		} else {
+			System.out.printf("Formato de imagem possui canal alfa. Espectro de cores utilizado na imagem de saída será \"TYPE_INT_ARGB\".\n.");
+			imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(),BufferedImage.TYPE_INT_ARGB);
+		}
 		Graphics g = imgCopia.createGraphics();
 		g.drawImage(imgOrig, 0, 0, null);
 		g.dispose();
