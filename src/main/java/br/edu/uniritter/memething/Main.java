@@ -644,10 +644,10 @@ public class Main {
 				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPG")
 				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("WBMP")
 				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("BMP"))) {
-			System.out.printf("Formato de imagem não possui canal alfa. Espectro de cores utilizado na imagem de saída será \"TYPE_INT_RGB\".\n.");
+			System.out.printf("Formato de imagem não possui canal alfa. Amostragem de cores utilizada na imagem de saída será \"TYPE_INT_RGB\".\n");
 			imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(),BufferedImage.TYPE_INT_RGB);
 		} else {
-			System.out.printf("Formato de imagem possui canal alfa. Espectro de cores utilizado na imagem de saída será \"TYPE_INT_ARGB\".\n.");
+			System.out.printf("Formato de imagem possui canal alfa. Amostragem de cores utilizada na imagem de saída será \"TYPE_INT_ARGB\".\n");
 			imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(),BufferedImage.TYPE_INT_ARGB);
 		}
 		Graphics g = imgCopia.createGraphics();
