@@ -79,7 +79,7 @@ public class Main {
 			return ladoEdicaoVertOperacional;
 		}
 
-		protected void setLadoedicaovert(String ladoEditVert) {
+		protected void setLadoEdicaoVert(String ladoEditVert) {
 			this.ladoEdicaoVertOperacional = ladoEditVert;
 		}
 
@@ -103,7 +103,7 @@ public class Main {
 			return revisaoOperacionalAtiv;
 		}
 
-		protected void setRevisaoativ(boolean revisaoAtiv) {
+		protected void setRevisaoAtiv(boolean revisaoAtiv) {
 			this.revisaoOperacionalAtiv = revisaoAtiv;
 		}
 
@@ -168,7 +168,7 @@ public class Main {
 	 */
 
 	private static final String CAPTION_LS_FLAG = "--captionls", IMG_DIR_FLAG = "--imgdir", EDITED_EDGE_FLAG = "--edge",
-			REVIEW_MODE_FLAG = "--reviewtime", HELP_FLAG = "--help", DELIMIT_FRASE = ";", FNT_PADRAO = "SansSerif",
+			FLAG_MODO_REVISAO = "--reviewtime", HELP_FLAG = "--help", DELIMIT_FRASE = ";", FNT_PADRAO = "SansSerif",
 			COR_FNT_PADRAO = "black";
 	private static final double FATOR_MARG = 1.05;
 	private static final short TAM_FNT_PADRAO = 100, COMPRIM_RECUSADO_VET_STR = 0, COMPRIM_MIN_VET_IMG = 1,
@@ -199,7 +199,7 @@ public class Main {
 			return;
 		}
 		String razaoErro = aferirIntervaloComprimento(comprimMinArg, comprimMaxArg, comprimReal,
-				Arrays.asList(args).contains(REVIEW_MODE_FLAG));
+				Arrays.asList(args).contains(FLAG_MODO_REVISAO));
 		if (razaoErro != null) {
 			System.out.printf("[ERRO FATAL] %s\n", razaoErro);
 			return;
@@ -290,14 +290,14 @@ public class Main {
 					"Insira ao lado a cor EM INGLÊS da fonte tipográfica para a legenda do meme (por exemplo, \"red\"): ");
 			if (!escaneadr.hasNextLine())
 				return SINAL_ABORTO_OPERACIONAL;
-			String nomecorfnt = escaneadr.nextLine();
-			Color cordisponivel = procurarCorFntLocal(nomecorfnt);
-			if (cordisponivel == null)
+			String nomeCorFnt = escaneadr.nextLine();
+			Color corDisponivel = procurarCorFntLocal(nomeCorFnt);
+			if (corDisponivel == null)
 				System.out.printf(
 						"A cor que você informou não pôde ser localizada. Certifique-se de escrever a cor em inglês.\n");
 			else {
-				txtComAtr.addAttribute(AtrPersonalizadoStr.COR_FNT, nomecorfnt);
-				txtComAtr.addAttribute(TextAttribute.FOREGROUND, cordisponivel);
+				txtComAtr.addAttribute(AtrPersonalizadoStr.COR_FNT, nomeCorFnt);
+				txtComAtr.addAttribute(TextAttribute.FOREGROUND, corDisponivel);
 			}
 		}
 		case ENCERRAR_PROG -> {
@@ -312,37 +312,37 @@ public class Main {
 		return selecaoMenu;
 	}
 
-	static String aferirIntervaloComprimento(int comprimMin, int comprimMax, int comprimReal, boolean temrevisao) {
-		boolean comprimincompleto = temrevisao ? (comprimReal == COMPRIM_MIN_ARG || comprimReal == COMPRIM_MAX_ARG_PAR)
+	static String aferirIntervaloComprimento(int comprimMin, int comprimMax, int comprimReal, boolean temRevisao) {
+		boolean comprimIncompleto = temRevisao ? (comprimReal == COMPRIM_MIN_ARG || comprimReal == COMPRIM_MAX_ARG_PAR)
 				: (comprimReal == COMPRIM_MIN_ARG_IMPAR || comprimReal == COMPRIM_MAX_ARG);
-		String razaoretornocomp = comprimReal < comprimMin
+		String razaoRetornoComp = comprimReal < comprimMin
 				? "lista de argumentos insuficiente (mínimo são ".concat(String.valueOf(comprimMin)).concat(").")
 				: (comprimReal > comprimMax
 						? "lista de argumentos excessiva (máximo são ".concat(String.valueOf(comprimMax)).concat(").")
-						: (comprimincompleto
+						: (comprimIncompleto
 								? "lista de argumentos está incompleta; argumentos esperados: 4 ou 6, sem --reviewtime; OU 5 a 7, INCLUINDO --reviewtime"
 								: null));
-		return razaoretornocomp;
+		return razaoRetornoComp;
 	}
 
-	static boolean manipularComposicaoArg(String[] lsarg, int comprimReal) throws IOException {
+	static boolean manipularComposicaoArg(String[] laArg, int comprimReal) throws IOException {
 		boolean argTemArqFrase = false, argTemDirImg = false, ladoEdicaoEstaDef = false, conjArgEstaSuficiente = false;
 		String[] conjLegend = new String[0];
 		String ladoEdicaoVert = new String();
-		if (Arrays.asList(lsarg).contains(REVIEW_MODE_FLAG)) {
-			String[] lsargaux = new String[0];
-			int controladrpos = -1;
-			for (int i = 0; i < lsarg.length; i++) {
-				if (lsarg[i].equals(REVIEW_MODE_FLAG)) {
+		if (Arrays.asList(laArg).contains(FLAG_MODO_REVISAO)) {
+			String[] lsArgAux = new String[0];
+			int controladrPos = -1;
+			for (int i = 0; i < laArg.length; i++) {
+				if (laArg[i].equals(FLAG_MODO_REVISAO)) {
 					continue;
 				} else {
-					lsargaux = controladrpos == -1 ? new String[1] : Arrays.copyOf(lsargaux, (lsargaux.length + 1));
-					controladrpos++;
-					lsargaux[controladrpos] = lsarg[i];
+					lsArgAux = controladrPos == -1 ? new String[1] : Arrays.copyOf(lsArgAux, (lsArgAux.length + 1));
+					controladrPos++;
+					lsArgAux[controladrPos] = laArg[i];
 				}
 			}
-			lsarg = lsargaux;
-			comprimReal = lsarg.length;
+			laArg = lsArgAux;
+			comprimReal = laArg.length;
 			conjArtefato = new OperacaoComMeme(true);
 		} else {
 			conjArtefato = new OperacaoComMeme(false);
@@ -350,11 +350,11 @@ public class Main {
 		File[] lsArq = new File[0];
 		for (int i = 1; i < comprimReal; i += SALTO_LACO_VARREDURA_ARG) {
 			if (!argTemDirImg) {
-				if (lsarg[(i - 1)].equals(IMG_DIR_FLAG)) {
-					boolean temdir = new File(lsarg[i]).isDirectory();
-					if (temdir) {
-						File dirimg = new File(lsarg[i]);
-						lsArq = carregarLsArqImagetic(dirimg);
+				if (laArg[(i - 1)].equals(IMG_DIR_FLAG)) {
+					boolean temDir = new File(laArg[i]).isDirectory();
+					if (temDir) {
+						File dirImg = new File(laArg[i]);
+						lsArq = carregarLsArqImagetic(dirImg);
 						if (lsArq == null) {
 							return false;
 						} else if (lsArq.length == COMPRIM_RECUSADO_VET_ARQ) {
@@ -407,9 +407,9 @@ public class Main {
 			}
 
 			if (!argTemArqFrase) {
-				if (lsarg[(i - 1)].equals(CAPTION_LS_FLAG)) {
-					if (new File(lsarg[i]).isFile()) {
-						conjLegend = validarArqFrase(lsarg[i]);
+				if (laArg[(i - 1)].equals(CAPTION_LS_FLAG)) {
+					if (new File(laArg[i]).isFile()) {
+						conjLegend = validarArqFrase(laArg[i]);
 						if (conjLegend == null)
 							return false;
 						System.out.printf("\nStrings de frases: %s\n\n", resgatarStringDeArrComPontuacao(conjLegend));
@@ -422,8 +422,8 @@ public class Main {
 			}
 
 			if (!ladoEdicaoEstaDef) {
-				if (lsarg[(i - 1)].equals(EDITED_EDGE_FLAG)) {
-					ladoEdicaoVert = lsarg[i].equals(LadoEditavelImg.BAIXO.toString())
+				if (laArg[(i - 1)].equals(EDITED_EDGE_FLAG)) {
+					ladoEdicaoVert = laArg[i].equals(LadoEditavelImg.BAIXO.toString())
 							? LadoEditavelImg.BAIXO.toString()
 							: LadoEditavelImg.TOPO.toString();
 					ladoEdicaoEstaDef = true;
@@ -434,14 +434,14 @@ public class Main {
 				conjArtefato.setConjLegend(conjLegend);
 
 				if (ladoEdicaoEstaDef) {
-					conjArtefato.setLadoedicaovert(ladoEdicaoVert);
+					conjArtefato.setLadoEdicaoVert(ladoEdicaoVert);
 					return true;
 				}
 				conjArgEstaSuficiente = true;
 			}
 		}
 		if (conjArgEstaSuficiente) {
-			conjArtefato.setLadoedicaovert(LadoEditavelImg.TOPO.toString());
+			conjArtefato.setLadoEdicaoVert(LadoEditavelImg.TOPO.toString());
 			return true;
 		} else {
 			System.out
@@ -575,8 +575,8 @@ public class Main {
 					"[ERRO FATAL] Arquivo de legendas não é legível. Verifique que seu usuário tem permissão de leitura para ele.\n");
 			return null;
 		}
-		String[] conjlegend = new String[0];
-		boolean temcorte = false;
+		String[] conjLegend = new String[0];
+		boolean temCorte = false;
 		BigDecimal valKB = converterValBParaKB(arqLegend.length());
 		if (aferirAceitacaoBigDecParaLeg(valKB, true) == -1) {
 			System.out.printf("[ERRO FATAL] O arquivo com legendas para o meme praticamente não possui texto.\n");
@@ -584,12 +584,12 @@ public class Main {
 		} else if (aferirAceitacaoBigDecParaLeg(valKB, false) == 1) {
 			System.out.printf(
 					"[AVISO] O arquivo com legendas para o meme possui um tamanho superior ao permitido. Ele será reduzido ao maior tamanho compatível por meio da exclusão das últimas frases.\n");
-			temcorte = true;
+			temCorte = true;
 		}
 		int limiteB = TAM_MAX_KB_ARQ_STR.intValue() * FATR_B_CONVERSAO.intValue();
 		byte[] leituraB;
 		try (FileInputStream streamEntrada = new FileInputStream(arqLegend)) {
-			leituraB = temcorte ? streamEntrada.readNBytes(limiteB) : streamEntrada.readAllBytes();
+			leituraB = temCorte ? streamEntrada.readNBytes(limiteB) : streamEntrada.readAllBytes();
 		}
 		String texto = new String(leituraB, StandardCharsets.UTF_8).replace("\r", new String()).replace("\n",
 				new String());
@@ -598,22 +598,22 @@ public class Main {
 			System.out.printf("[ERRO FATAL] Não foi encontrado o separador \";\" para indexar as frases.\n");
 			return null;
 		}
-		if (temcorte)
+		if (temCorte)
 			texto = texto.substring(0, ultimaDelimit);
 		String[] segmentacaoBruta = texto.split(DELIMIT_FRASE);
 		for (int i = 0; i < segmentacaoBruta.length; i++) {
 			String fraseLimpa = segmentacaoBruta[i].strip();
 			if (!fraseLimpa.isEmpty()) {
-				conjlegend = conjlegend.length == 0 ? new String[1] : Arrays.copyOf(conjlegend, conjlegend.length + 1);
-				conjlegend[(conjlegend.length - 1)] = fraseLimpa;
+				conjLegend = conjLegend.length == 0 ? new String[1] : Arrays.copyOf(conjLegend, conjLegend.length + 1);
+				conjLegend[(conjLegend.length - 1)] = fraseLimpa;
 			}
 		}
-		if (conjlegend.length == COMPRIM_RECUSADO_VET_STR) {
+		if (conjLegend.length == COMPRIM_RECUSADO_VET_STR) {
 			System.out.printf(
 					"[ERRO FATAL] O arquivo de legendas contém apenas espaços e/ou delimitadores (\";\"). Abortada a execução.");
 			return null;
 		}
-		return conjlegend;
+		return conjLegend;
 	}
 
 	static int aferirAceitacaoBigDecParaLeg(BigDecimal resultConvTam, boolean primInvocIteracao) {
@@ -621,36 +621,36 @@ public class Main {
 				: resultConvTam.compareTo(TAM_MAX_KB_ARQ_STR);
 	}
 
-	static BufferedImage obterImgAleatoria(File[] lsArq, boolean revisaoativ, Scanner escaneadr) {
+	static BufferedImage obterImgAleatoria(File[] lsArq, boolean revisaoAtiv, Scanner escaneadr) {
 		int aleatSegur;
 		for (;;) {
 			aleatSegur = obterNumAleatSegur(lsArq.length);
-			if (revisaoativ) {
+			if (revisaoAtiv) {
 				System.out.print("A imagem aleatória selecionada está no caminho "
 						.concat(lsArq[aleatSegur].getAbsolutePath())
 						.concat(". Você deseja continuar com ela? Digite \"não\" se não quiser, caso contrário \"sim\" ou qualquer outro valor: "));
 				if (!escaneadr.hasNextLine())
 					return null;
-				String decisaorev = escaneadr.nextLine();
-				decisaorev = decisaorev.toLowerCase(Locale.ROOT).strip();
-				if (!decisaorev.equals("não") && !decisaorev.equals("nao"))
+				String decisaoRev = escaneadr.nextLine();
+				decisaoRev = decisaoRev.toLowerCase(Locale.ROOT).strip();
+				if (!decisaoRev.equals("não") && !decisaoRev.equals("nao"))
 					break;
 			} else
 				break;
 		}
-		BufferedImage imgorig = obterImgDeArq(lsArq[aleatSegur], null);
-		BufferedImage imgcopia = new BufferedImage(imgorig.getWidth(), imgorig.getHeight(),
+		BufferedImage imgOrig = obterImgDeArq(lsArq[aleatSegur], null);
+		BufferedImage imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(),
 				(conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPEG")
 						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPG")
 						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("WBMP")
 						|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("BMP"))
 								? BufferedImage.TYPE_INT_RGB
 								: BufferedImage.TYPE_INT_ARGB);
-		Graphics g = imgcopia.createGraphics();
-		g.drawImage(imgorig, 0, 0, null);
+		Graphics g = imgCopia.createGraphics();
+		g.drawImage(imgOrig, 0, 0, null);
 		g.dispose();
 		indImgSelec = (short) aleatSegur;
-		return imgcopia;
+		return imgCopia;
 	}
 
 	static String obterFraseAleatoria(String[] conjlegend, boolean revisaoAtiv, Scanner escaneadr) {
@@ -711,12 +711,12 @@ public class Main {
 
 	static Graphics desenharStringEmImg(BufferedImage imgAleat, String frase, String ladoVertEscrita,
 			AttributedString atrTxt) {
-		Object atrfamfnt = atrTxt != null ? atrTxt.getIterator().getAttribute(TextAttribute.FAMILY)
+		Object atrFamFnt = atrTxt != null ? atrTxt.getIterator().getAttribute(TextAttribute.FAMILY)
 				: (Object) FNT_PADRAO,
-				atrcorfnt = atrTxt != null ? atrTxt.getIterator().getAttribute(TextAttribute.FOREGROUND) : Color.BLACK;
-		Font fntSis = atrfamfnt != null ? new Font(atrfamfnt.toString(), Font.BOLD, TAM_FNT_PADRAO)
+				atrCorFnt = atrTxt != null ? atrTxt.getIterator().getAttribute(TextAttribute.FOREGROUND) : Color.BLACK;
+		Font fntSis = atrFamFnt != null ? new Font(atrFamFnt.toString(), Font.BOLD, TAM_FNT_PADRAO)
 				: new Font(FNT_PADRAO, Font.BOLD, TAM_FNT_PADRAO);
-		if (atrcorfnt == null)
+		if (atrCorFnt == null)
 			atrTxt.addAttribute(TextAttribute.FOREGROUND, Color.BLACK);
 		Graphics2D grafImg = imgAleat.createGraphics();
 		grafImg.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
@@ -782,46 +782,46 @@ public class Main {
 						.concat(arqAGravar.getAbsolutePath().concat(".\n"))));
 	}
 
-	static double manipularTamFnt(Shape contorno, BufferedImage imgamostra, Font fntsis) {
-		return manipularTamFnt(contorno, null, null, imgamostra, fntsis);
+	static double manipularTamFnt(Shape contorno, BufferedImage imgAmostra, Font fntSis) {
+		return manipularTamFnt(contorno, null, null, imgAmostra, fntSis);
 	}
 
-	static double manipularTamFnt(Shape contorno, FontMetrics inspetorfnt, String frase, BufferedImage imgamostra,
-			Font fntsis) {
-		double largtxtnormal = contorno.getBounds2D().getWidth(), alturatxtnormal = contorno.getBounds2D().getHeight();
-		if (inspetorfnt != null && frase != null) {
-			largtxtnormal = Math.max(largtxtnormal, inspetorfnt.stringWidth(frase));
-			alturatxtnormal = Math.max(alturatxtnormal, inspetorfnt.getAscent() + inspetorfnt.getDescent());
+	static double manipularTamFnt(Shape contorno, FontMetrics inspetorFnt, String frase, BufferedImage imgamostra,
+			Font fntSis) {
+		double largTxtNormal = contorno.getBounds2D().getWidth(), alturaTxtNormal = contorno.getBounds2D().getHeight();
+		if (inspetorFnt != null && frase != null) {
+			largTxtNormal = Math.max(largTxtNormal, inspetorFnt.stringWidth(frase));
+			alturaTxtNormal = Math.max(alturaTxtNormal, inspetorFnt.getAscent() + inspetorFnt.getDescent());
 		}
-		int largimg = imgamostra.getWidth();
-		int alturaimg = imgamostra.getHeight();
-		if (largtxtnormal <= 0 || alturatxtnormal <= 0) {
+		int largImg = imgamostra.getWidth();
+		int alturaImg = imgamostra.getHeight();
+		if (largTxtNormal <= 0 || alturaTxtNormal <= 0) {
 			return 0;
 		}
-		boolean margemconfortavel = largimg > largtxtnormal * FATOR_MARG && alturaimg > alturatxtnormal * FATOR_MARG;
-		if (margemconfortavel)
+		boolean margemConfortavel = largImg > largTxtNormal * FATOR_MARG && alturaImg > alturaTxtNormal * FATOR_MARG;
+		if (margemConfortavel)
 			return 0;
 		else {
-			double tamfntreflarg = (fntsis.getSize2D() * largimg) / (largtxtnormal * FATOR_MARG),
-					tamfntrefaltura = (fntsis.getSize2D() * alturaimg) / (alturatxtnormal * FATOR_MARG);
-			return (tamfntreflarg < tamfntrefaltura) ? tamfntreflarg : tamfntrefaltura;
+			double tamFntRefLarg = (fntSis.getSize2D() * largImg) / (largTxtNormal * FATOR_MARG),
+					tamFntRefAltura = (fntSis.getSize2D() * alturaImg) / (alturaTxtNormal * FATOR_MARG);
+			return (tamFntRefLarg < tamFntRefAltura) ? tamFntRefLarg : tamFntRefAltura;
 		}
 	}
 
-	static int calcPosicHorizonLegend(int largimg, int largtxt) {
-		return new BigDecimal(largimg).subtract(new BigDecimal(largtxt)).divide(BigDecimal.TWO, RoundingMode.HALF_UP)
+	static int calcPosicHorizonLegend(int largImg, int largTxt) {
+		return new BigDecimal(largImg).subtract(new BigDecimal(largTxt)).divide(BigDecimal.TWO, RoundingMode.HALF_UP)
 				.intValue();
 	}
 
-	static String resgatarStringDeArrComPontuacao(String[] conjlegend) {
-		if (conjlegend == null || conjlegend.length == 0)
+	static String resgatarStringDeArrComPontuacao(String[] conjLegend) {
+		if (conjLegend == null || conjLegend.length == 0)
 			return "NENHUMA";
-		int iMax = conjlegend.length;
-		StringBuilder constrstr = new StringBuilder();
+		int iMax = conjLegend.length;
+		StringBuilder construStr = new StringBuilder();
 		for (int i = 0; i < iMax; i++) {
-			constrstr.append(String.valueOf(conjlegend[i]));
-			constrstr.append(i == (iMax - 1) ? "." : "; ");
+			construStr.append(String.valueOf(conjLegend[i]));
+			construStr.append(i == (iMax - 1) ? "." : "; ");
 		}
-		return constrstr.toString();
+		return construStr.toString();
 	}
 }
