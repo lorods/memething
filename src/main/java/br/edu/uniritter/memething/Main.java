@@ -40,7 +40,7 @@ public class Main {
 
 	protected static class OperacaoComMeme {
 		private String[] conjLegendOperacional;
-		private String ladoEdicaoVertOperacional, dirEscrita, nmArqEscrita;
+		private String ladoEdicaoVertOperacional;
 		private boolean revisaoOperacionalAtiv;
 		private File[] lsArqOperacional;
 		private String[] formatArqDeImgOperacional;
@@ -58,12 +58,9 @@ public class Main {
 			this.revisaoOperacionalAtiv = revisaoAtiv;
 		}
 
-		protected OperacaoComMeme(String[] conjLegend, String ladoEditVert, String direscrita, String nmarqescrit,
-				boolean revisaoAtiv) {
+		protected OperacaoComMeme(String[] conjLegend, String ladoEditVert, boolean revisaoAtiv) {
 			this.conjLegendOperacional = conjLegend;
 			this.ladoEdicaoVertOperacional = ladoEditVert;
-			this.dirEscrita = direscrita;
-			this.nmArqEscrita = nmarqescrit;
 			this.revisaoOperacionalAtiv = revisaoAtiv;
 		}
 
@@ -81,22 +78,6 @@ public class Main {
 
 		protected void setLadoEdicaoVert(String ladoEditVert) {
 			this.ladoEdicaoVertOperacional = ladoEditVert;
-		}
-
-		protected String getDirescrita() {
-			return dirEscrita;
-		}
-
-		protected void setDirescrita(String direscrita) {
-			this.dirEscrita = direscrita;
-		}
-
-		protected String getNmarqescrit() {
-			return nmArqEscrita;
-		}
-
-		protected void setNmarqescrit(String nmarqescrit) {
-			this.nmArqEscrita = nmarqescrit;
 		}
 
 		protected boolean temRevisaoAtiv() {
@@ -265,8 +246,9 @@ public class Main {
 			ctxGrafImg.dispose();
 			String seloAtualDtHr = FMTDR_PARA_SELO_ATUAL.format(Instant.now());
 			String prefixDirEscrita = System.getProperty("user.home");
-			File arqParaEscrita = new File(prefixDirEscrita, ".memething/editado/meme_".concat(seloAtualDtHr)
-					.concat(".").concat(conjArtefato.getFormatArqDeImgOperacional()[indImgSelec]));
+			File arqParaEscrita = new File(prefixDirEscrita,
+					".memething/editado/meme_".concat(seloAtualDtHr).concat(".")
+							.concat(conjArtefato.getFormatArqDeImgOperacional()[indImgSelec].toLowerCase(Locale.ROOT)));
 			boolean arqEstaDisponivel = manipularArqSaida(arqParaEscrita);
 			if (arqEstaDisponivel) {
 				gravarImgEmArq(imgAleat, arqParaEscrita);
@@ -291,6 +273,7 @@ public class Main {
 			if (!escaneadr.hasNextLine())
 				return SINAL_ABORTO_OPERACIONAL;
 			String nomeCorFnt = escaneadr.nextLine();
+			nomeCorFnt = nomeCorFnt.strip();
 			Color corDisponivel = procurarCorFntLocal(nomeCorFnt);
 			if (corDisponivel == null)
 				System.out.printf(
@@ -325,24 +308,24 @@ public class Main {
 		return razaoRetornoComp;
 	}
 
-	static boolean manipularComposicaoArg(String[] laArg, int comprimReal) throws IOException {
+	static boolean manipularComposicaoArg(String[] lsArg, int comprimReal) throws IOException {
 		boolean argTemArqFrase = false, argTemDirImg = false, ladoEdicaoEstaDef = false, conjArgEstaSuficiente = false;
 		String[] conjLegend = new String[0];
 		String ladoEdicaoVert = new String();
-		if (Arrays.asList(laArg).contains(FLAG_MODO_REVISAO)) {
+		if (Arrays.asList(lsArg).contains(FLAG_MODO_REVISAO)) {
 			String[] lsArgAux = new String[0];
 			int controladrPos = -1;
-			for (int i = 0; i < laArg.length; i++) {
-				if (laArg[i].equals(FLAG_MODO_REVISAO)) {
+			for (int i = 0; i < lsArg.length; i++) {
+				if (lsArg[i].equals(FLAG_MODO_REVISAO)) {
 					continue;
 				} else {
 					lsArgAux = controladrPos == -1 ? new String[1] : Arrays.copyOf(lsArgAux, (lsArgAux.length + 1));
 					controladrPos++;
-					lsArgAux[controladrPos] = laArg[i];
+					lsArgAux[controladrPos] = lsArg[i];
 				}
 			}
-			laArg = lsArgAux;
-			comprimReal = laArg.length;
+			lsArg = lsArgAux;
+			comprimReal = lsArg.length;
 			conjArtefato = new OperacaoComMeme(true);
 		} else {
 			conjArtefato = new OperacaoComMeme(false);
@@ -350,11 +333,11 @@ public class Main {
 		File[] lsArq = new File[0];
 		for (int i = 1; i < comprimReal; i += SALTO_LACO_VARREDURA_ARG) {
 			if (!argTemDirImg) {
-				if (laArg[(i - 1)].equals(IMG_DIR_FLAG)) {
-					boolean temDir = new File(laArg[i]).isDirectory();
+				if (lsArg[(i - 1)].equals(IMG_DIR_FLAG)) {
+					boolean temDir = new File(lsArg[i]).isDirectory();
 					if (temDir) {
-						File dirImg = new File(laArg[i]);
-						lsArq = carregarLsArqImagetic(dirImg);
+						File dirImg = new File(lsArg[i]);
+						lsArq = carregarLsArqImagetic(dirImg, true);
 						if (lsArq == null) {
 							return false;
 						} else if (lsArq.length == COMPRIM_RECUSADO_VET_ARQ) {
@@ -367,7 +350,7 @@ public class Main {
 						BufferedImage imgLidaAtual;
 						String[] formatImgDeArq = new String[0];
 						for (int j = 0; j < lsArq.length; j++) {
-							imgLidaAtual = obterImgDeArq(lsArq[j], formatImgDeArq);
+							imgLidaAtual = obterImgDeArq(lsArq[j], formatImgDeArq, true);
 							if (imgLidaAtual != null) {
 								indProp = lsProp.length;
 								if (lsProp.length == 0) {
@@ -407,9 +390,9 @@ public class Main {
 			}
 
 			if (!argTemArqFrase) {
-				if (laArg[(i - 1)].equals(CAPTION_LS_FLAG)) {
-					if (new File(laArg[i]).isFile()) {
-						conjLegend = validarArqFrase(laArg[i]);
+				if (lsArg[(i - 1)].equals(CAPTION_LS_FLAG)) {
+					if (new File(lsArg[i]).isFile()) {
+						conjLegend = validarArqFrase(lsArg[i]);
 						if (conjLegend == null)
 							return false;
 						System.out.printf("\nStrings de frases: %s\n\n", resgatarStringDeArrComPontuacao(conjLegend));
@@ -422,8 +405,8 @@ public class Main {
 			}
 
 			if (!ladoEdicaoEstaDef) {
-				if (laArg[(i - 1)].equals(EDITED_EDGE_FLAG)) {
-					ladoEdicaoVert = laArg[i].equals(LadoEditavelImg.BAIXO.toString())
+				if (lsArg[(i - 1)].equals(EDITED_EDGE_FLAG)) {
+					ladoEdicaoVert = lsArg[i].equals(LadoEditavelImg.BAIXO.toString())
 							? LadoEditavelImg.BAIXO.toString()
 							: LadoEditavelImg.TOPO.toString();
 					ladoEdicaoEstaDef = true;
@@ -464,7 +447,7 @@ public class Main {
 		return resultConvTam;
 	}
 
-	static File[] carregarLsArqImagetic(File dirimg) {
+	static File[] carregarLsArqImagetic(File dirimg, boolean temConjArtefato) {
 		if (dirimg == null || !dirimg.isDirectory()) {
 			return null;
 		}
@@ -478,7 +461,7 @@ public class Main {
 			return null;
 		}
 		File[] conjArqValid = new File[0];
-		File arq;
+		File arq = null;
 		short limCarregavel = obterTotalCarregavelArq(conjArqValidAux.length);
 		BigDecimal[] tamArqKB = new BigDecimal[0];
 		int i = 0;
@@ -503,15 +486,16 @@ public class Main {
 			tamArqKB = tamArqKB.length == 0 ? new BigDecimal[1] : Arrays.copyOf(tamArqKB, (tamArqKB.length + 1));
 			tamArqKB[(tamArqKB.length - 1)] = resultConvTam;
 		}
-		if (conjArqValid.length == COMPRIM_MAX_VET_ARQ && i < conjArqValidAux.length)
+		if (conjArqValid.length == COMPRIM_MAX_VET_ARQ && i < conjArqValidAux.length && arq != null && arq.isFile())
 			System.out.printf(
-					"[AVISO] Capacidade de imagens carregáveis atingida (%d). Nenhuma imagem da pasta será acrescentada além desse número.\n",
+					"[AVISO] Capacidade de imagens carregáveis atingida (%d). Nenhum arquivo da pasta dentro da faixa de tamanho aceita será acrescentado além desse número.\n",
 					COMPRIM_MAX_VET_ARQ);
-		conjArtefato.setTamArqKB(tamArqKB);
+		if (temConjArtefato)
+			conjArtefato.setTamArqKB(tamArqKB);
 		return conjArqValid;
 	}
 
-	static BufferedImage obterImgDeArq(File arq, String[] formatArqDeImg) {
+	static BufferedImage obterImgDeArq(File arq, String[] formatArqDeImg, boolean temConjArtefato) {
 		String formatImgAtual;
 		BufferedImage imgLidaAtual;
 		ImageReader leitorImgAtual = null;
@@ -557,7 +541,8 @@ public class Main {
 			formatArqDeImg = formatArqDeImg.length == 0 ? new String[1]
 					: Arrays.copyOf(formatArqDeImg, (formatArqDeImg.length + 1));
 			formatArqDeImg[(formatArqDeImg.length - 1)] = formatImgAtual;
-			conjArtefato.setFormatArqDeImgOperacional(formatArqDeImg);
+			if (temConjArtefato)
+				conjArtefato.setFormatArqDeImgOperacional(formatArqDeImg);
 		}
 		return imgLidaAtual;
 	}
@@ -570,6 +555,8 @@ public class Main {
 
 	static String[] validarArqFrase(String caminhoArq) throws IOException {
 		File arqLegend = new File(caminhoArq);
+		if (!arqLegend.isFile())
+			return null;
 		if (!Files.isReadable(arqLegend.toPath())) {
 			System.out.printf(
 					"[ERRO FATAL] Arquivo de legendas não é legível. Verifique que seu usuário tem permissão de leitura para ele.\n");
@@ -598,8 +585,11 @@ public class Main {
 			System.out.printf("[ERRO FATAL] Não foi encontrado o separador \";\" para indexar as frases.\n");
 			return null;
 		}
-		if (temCorte)
+		if (temCorte) {
 			texto = texto.substring(0, ultimaDelimit);
+			System.out.printf(
+					"[AVISO] Grupo de frases foi cortado com sucesso para atender o tamanho máximo de dados permitido.\n");
+		}
 		String[] segmentacaoBruta = texto.split(DELIMIT_FRASE);
 		for (int i = 0; i < segmentacaoBruta.length; i++) {
 			String fraseLimpa = segmentacaoBruta[i].strip();
@@ -638,17 +628,19 @@ public class Main {
 			} else
 				break;
 		}
-		BufferedImage imgOrig = obterImgDeArq(lsArq[aleatSegur], null);
+		BufferedImage imgOrig = obterImgDeArq(lsArq[aleatSegur], null, true);
 		BufferedImage imgCopia;
-		if((conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPEG")
+		if ((conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPEG")
 				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPG")
 				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("WBMP")
 				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("BMP"))) {
-			System.out.printf("Formato de imagem não possui canal alfa. Amostragem de cores utilizada na imagem de saída será \"TYPE_INT_RGB\".\n");
-			imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(),BufferedImage.TYPE_INT_RGB);
+			System.out.printf(
+					"Formato de imagem não possui canal alfa. Amostragem de cores utilizada na imagem de saída será \"TYPE_INT_RGB\".\n");
+			imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(), BufferedImage.TYPE_INT_RGB);
 		} else {
-			System.out.printf("Formato de imagem possui canal alfa. Amostragem de cores utilizada na imagem de saída será \"TYPE_INT_ARGB\".\n");
-			imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(),BufferedImage.TYPE_INT_ARGB);
+			System.out.printf(
+					"Formato de imagem possui canal alfa. Amostragem de cores utilizada na imagem de saída será \"TYPE_INT_ARGB\".\n");
+			imgCopia = new BufferedImage(imgOrig.getWidth(), imgOrig.getHeight(), BufferedImage.TYPE_INT_ARGB);
 		}
 		Graphics g = imgCopia.createGraphics();
 		g.drawImage(imgOrig, 0, 0, null);
@@ -699,7 +691,7 @@ public class Main {
 		if (nomeCorFnt == null)
 			return null;
 		try {
-			nomeCorFnt = nomeCorFnt.strip().toUpperCase(Locale.ROOT);
+			nomeCorFnt = nomeCorFnt.toUpperCase(Locale.ROOT);
 			if (nomeCorFnt.equals("LIGHTGRAY") || nomeCorFnt.equals("DARKGRAY")) {
 				int indCorte = nomeCorFnt.length() - COMPRIM_SUFIXO_CORES_CINZA;
 				String strReform, sufixoCor = nomeCorFnt.substring(indCorte);
@@ -730,6 +722,8 @@ public class Main {
 		if (tamFntRedimens != 0) {
 			fntSis = fntSis.deriveFont(fntSis.getStyle(), tamFntRedimens);
 			inspetorFnt = grafImg.getFontMetrics(fntSis);
+			System.out.printf(
+					"[AVISO] Para que a frase caiba com folga na imagem exportada, foi necessário reajustar o tamanho de sua fonte.\n");
 		}
 		int largTxtFinal = inspetorFnt.stringWidth(frase);
 		int alturaTxtFinal = inspetorFnt.getAscent() + inspetorFnt.getDescent();
