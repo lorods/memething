@@ -50,37 +50,37 @@ public class Main {
 
 		}
 
-		protected OperacaoComMeme(String[] conjlegend) {
-			this.conjLegendOperacional = conjlegend;
+		protected OperacaoComMeme(String[] conjLegend) {
+			this.conjLegendOperacional = conjLegend;
 		}
 
-		protected OperacaoComMeme(boolean revisaoativ) {
-			this.revisaoOperacionalAtiv = revisaoativ;
+		protected OperacaoComMeme(boolean revisaoAtiv) {
+			this.revisaoOperacionalAtiv = revisaoAtiv;
 		}
 
-		protected OperacaoComMeme(String[] conjlegend, String ladoeditvert, String direscrita, String nmarqescrit,
-				boolean revisaoativ) {
-			this.conjLegendOperacional = conjlegend;
-			this.ladoEdicaoVertOperacional = ladoeditvert;
+		protected OperacaoComMeme(String[] conjLegend, String ladoEditVert, String direscrita, String nmarqescrit,
+				boolean revisaoAtiv) {
+			this.conjLegendOperacional = conjLegend;
+			this.ladoEdicaoVertOperacional = ladoEditVert;
 			this.dirEscrita = direscrita;
 			this.nmArqEscrita = nmarqescrit;
-			this.revisaoOperacionalAtiv = revisaoativ;
+			this.revisaoOperacionalAtiv = revisaoAtiv;
 		}
 
-		protected String[] getConjlegend() {
+		protected String[] getConjLegend() {
 			return conjLegendOperacional;
 		}
 
-		protected void setConjlegend(String[] conjlegend) {
-			this.conjLegendOperacional = conjlegend;
+		protected void setConjLegend(String[] conjLegend) {
+			this.conjLegendOperacional = conjLegend;
 		}
 
 		protected String getLadoEdicaoVert() {
 			return ladoEdicaoVertOperacional;
 		}
 
-		protected void setLadoedicaovert(String ladoeditvert) {
-			this.ladoEdicaoVertOperacional = ladoeditvert;
+		protected void setLadoedicaovert(String ladoEditVert) {
+			this.ladoEdicaoVertOperacional = ladoEditVert;
 		}
 
 		protected String getDirescrita() {
@@ -103,16 +103,16 @@ public class Main {
 			return revisaoOperacionalAtiv;
 		}
 
-		protected void setRevisaoativ(boolean revisaoativ) {
-			this.revisaoOperacionalAtiv = revisaoativ;
+		protected void setRevisaoativ(boolean revisaoAtiv) {
+			this.revisaoOperacionalAtiv = revisaoAtiv;
 		}
 
-		protected File[] getLsarq() {
+		protected File[] getLsArq() {
 			return lsArqOperacional;
 		}
 
-		protected void setLsarq(File[] lsarq) {
-			this.lsArqOperacional = lsarq;
+		protected void setLsArq(File[] lsArq) {
+			this.lsArqOperacional = lsArq;
 		}
 
 		protected String[] getFormatArqDeImgOperacional() {
@@ -175,7 +175,8 @@ public class Main {
 			COMPRIM_RECUSADO_VET_ARQ = COMPRIM_RECUSADO_VET_STR, COMPRIM_MAX_VET_ARQ = 500, TOT_PROP_ELEM_IMG = 3;
 	private static final byte SINAL_ENCERRAMENTO = -1, SINAL_OPCAO_INVALIDA = -2, SINAL_CANCELAMENTO = -3,
 			SINAL_ABORTO_OPERACIONAL = SINAL_ENCERRAMENTO, COMPRIM_MIN_ARG = 4, COMPRIM_MAX_ARG = 7,
-			COMPRIM_MIN_ARG_IMPAR = 5, COMPRIM_MAX_ARG_PAR = 6, COMPRIM_SUFIXO_CORES_CINZA = 4;
+			COMPRIM_MIN_ARG_IMPAR = 5, COMPRIM_MAX_ARG_PAR = 6, COMPRIM_SUFIXO_CORES_CINZA = 4,
+			SALTO_LACO_VARREDURA_ARG = 2;
 	private static final BigDecimal TAM_MAX_KB_ARQ_IMG = new BigDecimal(5000),
 			TAM_MIN_KB_ARQ_IMG = new BigDecimal("0.008"), TAM_MAX_KB_ARQ_STR = new BigDecimal(32),
 			TAM_MIN_KB_ARQ_STR = new BigDecimal("0.002"), FATR_B_CONVERSAO = new BigDecimal(1000);
@@ -240,28 +241,28 @@ public class Main {
 				: OpcaoValidaMenu.INVALIDA;
 		switch (opcao) {
 		case CRIAR_MEME -> {
-			Map<Attribute, Object> conjatr = txtComAtr.getIterator().getAttributes();
-			Object familiaFntUsuario = conjatr.get(TextAttribute.FAMILY),
-					corFntUsuario = conjatr.get(AtrPersonalizadoStr.COR_FNT);
+			Map<Attribute, Object> conjAtr = txtComAtr.getIterator().getAttributes();
+			Object familiaFntUsuario = conjAtr.get(TextAttribute.FAMILY),
+					corFntUsuario = conjAtr.get(AtrPersonalizadoStr.COR_FNT);
 			System.out.printf(
 					"===CONFIGURAÇÕES ATUAIS===\nFonte tipográfica: %s\nCor da fonte da legenda (em inglês): %s.\n",
 					familiaFntUsuario != null ? familiaFntUsuario.toString()
 							: "padrão do programa (".concat(FNT_PADRAO).concat(")"),
 					corFntUsuario != null ? corFntUsuario.toString()
 							: "padrão do programa (".concat(COR_FNT_PADRAO).concat(")"));
-			BufferedImage imgAleat = obterImgAleatoria(conjArtefato.getLsarq(), conjArtefato.temRevisaoAtiv(),
+			BufferedImage imgAleat = obterImgAleatoria(conjArtefato.getLsArq(), conjArtefato.temRevisaoAtiv(),
 					escaneadr);
 			if (imgAleat == null)
 				return SINAL_CANCELAMENTO;
-			String fraseSel = obterFraseAleatoria(conjArtefato.getConjlegend(), conjArtefato.temRevisaoAtiv(),
+			String fraseSel = obterFraseAleatoria(conjArtefato.getConjLegend(), conjArtefato.temRevisaoAtiv(),
 					escaneadr);
 			if (fraseSel == null)
 				return SINAL_CANCELAMENTO;
 			txtComAtr = new AttributedString(fraseSel);
-			txtComAtr.addAttributes(conjatr, 0, fraseSel.length());
-			Graphics ctxgrafimg = desenharStringEmImg(imgAleat, fraseSel, conjArtefato.getLadoEdicaoVert(),
+			txtComAtr.addAttributes(conjAtr, 0, fraseSel.length());
+			Graphics ctxGrafImg = desenharStringEmImg(imgAleat, fraseSel, conjArtefato.getLadoEdicaoVert(),
 					!txtComAtr.getIterator().getAllAttributeKeys().isEmpty() ? txtComAtr : null);
-			ctxgrafimg.dispose();
+			ctxGrafImg.dispose();
 			String seloAtualDtHr = FMTDR_PARA_SELO_ATUAL.format(Instant.now());
 			String prefixDirEscrita = System.getProperty("user.home");
 			File arqParaEscrita = new File(prefixDirEscrita, ".memething/editado/meme_".concat(seloAtualDtHr)
@@ -325,7 +326,7 @@ public class Main {
 	}
 
 	static boolean manipularComposicaoArg(String[] lsarg, int comprimReal) throws IOException {
-		boolean argTemArqFrase = false, argtemdirimg = false, ladoedicaoestadef = false, conjargestasuficiente = false;
+		boolean argTemArqFrase = false, argTemDirImg = false, ladoEdicaoEstaDef = false, conjArgEstaSuficiente = false;
 		String[] conjLegend = new String[0];
 		String ladoEdicaoVert = new String();
 		if (Arrays.asList(lsarg).contains(REVIEW_MODE_FLAG)) {
@@ -347,13 +348,13 @@ public class Main {
 			conjArtefato = new OperacaoComMeme(false);
 		}
 		File[] lsArq = new File[0];
-		for (int i = 1; i < comprimReal; i += 2) {
-			if (!argtemdirimg) {
+		for (int i = 1; i < comprimReal; i += SALTO_LACO_VARREDURA_ARG) {
+			if (!argTemDirImg) {
 				if (lsarg[(i - 1)].equals(IMG_DIR_FLAG)) {
 					boolean temdir = new File(lsarg[i]).isDirectory();
 					if (temdir) {
 						File dirimg = new File(lsarg[i]);
-						lsArq = aferirItemFilho(dirimg);
+						lsArq = carregarLsArqImagetic(dirimg);
 						if (lsArq == null) {
 							return false;
 						} else if (lsArq.length == COMPRIM_RECUSADO_VET_ARQ) {
@@ -393,7 +394,7 @@ public class Main {
 						}
 						System.out.printf("\n");
 						if (lsProp.length >= COMPRIM_MIN_VET_IMG)
-							argtemdirimg = true;
+							argTemDirImg = true;
 						else {
 							System.out.printf("[ERRO FATAL] Diretório não contém imagens.");
 							return false;
@@ -420,26 +421,26 @@ public class Main {
 				}
 			}
 
-			if (!ladoedicaoestadef) {
+			if (!ladoEdicaoEstaDef) {
 				if (lsarg[(i - 1)].equals(EDITED_EDGE_FLAG)) {
 					ladoEdicaoVert = lsarg[i].equals(LadoEditavelImg.BAIXO.toString())
 							? LadoEditavelImg.BAIXO.toString()
 							: LadoEditavelImg.TOPO.toString();
-					ladoedicaoestadef = true;
+					ladoEdicaoEstaDef = true;
 				}
 			}
-			if (argtemdirimg && argTemArqFrase) {
-				conjArtefato.setLsarq(lsArq);
-				conjArtefato.setConjlegend(conjLegend);
+			if (argTemDirImg && argTemArqFrase) {
+				conjArtefato.setLsArq(lsArq);
+				conjArtefato.setConjLegend(conjLegend);
 
-				if (ladoedicaoestadef) {
+				if (ladoEdicaoEstaDef) {
 					conjArtefato.setLadoedicaovert(ladoEdicaoVert);
 					return true;
 				}
-				conjargestasuficiente = true;
+				conjArgEstaSuficiente = true;
 			}
 		}
-		if (conjargestasuficiente) {
+		if (conjArgEstaSuficiente) {
 			conjArtefato.setLadoedicaovert(LadoEditavelImg.TOPO.toString());
 			return true;
 		} else {
@@ -463,7 +464,7 @@ public class Main {
 		return resultConvTam;
 	}
 
-	static File[] aferirItemFilho(File dirimg) {
+	static File[] carregarLsArqImagetic(File dirimg) {
 		if (dirimg == null || !dirimg.isDirectory()) {
 			return null;
 		}
