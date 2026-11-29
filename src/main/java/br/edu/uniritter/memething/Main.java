@@ -150,10 +150,11 @@ public class Main {
 
 	private static final String CAPTION_LS_FLAG = "--captionls", IMG_DIR_FLAG = "--imgdir", EDITED_EDGE_FLAG = "--edge",
 			FLAG_MODO_REVISAO = "--reviewtime", HELP_FLAG = "--help", DELIMIT_FRASE = ";", FNT_PADRAO = "SansSerif",
-			COR_FNT_PADRAO = "black", STR_VAZIA = new String();
+			COR_FNT_PADRAO = "black", STR_VAZIA = new String(), SEGMNT_FIXO_CAMINHO_MEME = ".memething/editado/meme_",
+			PREFIX_DIR_ESCRITA = System.getProperty("user.home");
 	private static final double FATOR_MARG = 1.05;
 	private static final short TAM_FNT_PADRAO = 100, COMPRIM_RECUSADO_VET_STR = 0, COMPRIM_MIN_VET_IMG = 1,
-			COMPRIM_RECUSADO_VET_ARQ = COMPRIM_RECUSADO_VET_STR, COMPRIM_MAX_VET_ARQ = 500, TOT_PROP_ELEM_IMG = 3;
+			COMPRIM_RECUSADO_VET_ARQ = COMPRIM_RECUSADO_VET_STR, COMPRIM_MAX_VET_IMG = 500, TOT_PROP_ELEM_IMG = 3;
 	private static final byte SINAL_ENCERRAMENTO = -1, SINAL_OPCAO_INVALIDA = -2, SINAL_CANCELAMENTO = -3,
 			SINAL_ABORTO_OPERACIONAL = SINAL_ENCERRAMENTO, COMPRIM_MIN_ARG = 4, COMPRIM_MAX_ARG = 7,
 			COMPRIM_MIN_ARG_IMPAR = 5, COMPRIM_MAX_ARG_PAR = 6, SALTO_LACO_VARREDURA_ARG = 2;
@@ -203,7 +204,7 @@ public class Main {
 	static byte encaminharOpcaoMenu(Scanner escaneadr, AttributedString txtComAtr)
 			throws IOException, IllegalAccessException {
 		System.out.printf(
-				"As operações disponíveis neste programa são as seguintes:\n\n1 — Criar meme com as configurações atuais (será salvo em <pasta de seu usuário>/.memething/editado)\n2 — Definir fonte tipográfica para os próximos memes (até o programa sair)\n3 — Definir cor da fonte tipográfica para os próximos memes (até o programa sair)\n4 — Encerrar programa\n\nDigite o código (1–4) correspondente à opção desejada: ");
+				"As operações disponíveis neste programa são as seguintes:\n\n1 — Criar meme com as configurações atuais (será salvo em %s/%s)\n2 — Definir fonte tipográfica para os próximos memes (até o programa sair)\n3 — Definir cor da fonte tipográfica para os próximos memes (até o programa sair)\n4 — Encerrar programa\n\nDigite o código (1–4) correspondente à opção desejada: ");
 		byte selecaoMenu = 0;
 		while (!escaneadr.hasNextByte()) {
 			if (!escaneadr.hasNextLine()) {
@@ -245,9 +246,8 @@ public class Main {
 					!txtComAtr.getIterator().getAllAttributeKeys().isEmpty() ? txtComAtr : null);
 			ctxGrafImg.dispose();
 			String seloAtualDtHr = FMTDR_PARA_SELO_ATUAL.format(Instant.now());
-			String prefixDirEscrita = System.getProperty("user.home");
-			File arqParaEscrita = new File(prefixDirEscrita,
-					".memething/editado/meme_".concat(seloAtualDtHr).concat(".")
+			File arqParaEscrita = new File(PREFIX_DIR_ESCRITA,
+					SEGMNT_FIXO_CAMINHO_MEME.concat(seloAtualDtHr).concat(".")
 							.concat(conjArtefato.getFormatArqDeImgOperacional()[indImgSelec].toLowerCase(Locale.ROOT)));
 			boolean arqEstaDisponivel = manipularArqSaida(arqParaEscrita);
 			if (arqEstaDisponivel) {
@@ -368,10 +368,10 @@ public class Main {
 								lsProp = manipularLsProp(lsArq[j], lsProp, imgLidaAtual, tamArqAtualKB);
 							}
 						}
-						if (lsArqImgValid.length == COMPRIM_MAX_VET_ARQ && j < lsArq.length) {
+						if (lsArqImgValid.length == COMPRIM_MAX_VET_IMG && j < lsArq.length) {
 							System.out.printf(
 									"[AVISO] Capacidade de imagens carregáveis atingida (%d). Se havia mais alguma imagem válida na pasta além desse limite, não foi acrescentada.\n",
-									COMPRIM_MAX_VET_ARQ);
+									COMPRIM_MAX_VET_IMG);
 						}
 						System.out.printf("\n");
 						if (lsProp.length >= COMPRIM_MIN_VET_IMG) {
@@ -459,7 +459,7 @@ public class Main {
 	}
 
 	protected static short obterTotalCarregavelArq(int compVetArq) {
-		return (short) (compVetArq <= COMPRIM_MAX_VET_ARQ ? compVetArq : COMPRIM_MAX_VET_ARQ);
+		return (short) (compVetArq <= COMPRIM_MAX_VET_IMG ? compVetArq : COMPRIM_MAX_VET_IMG);
 	}
 
 	static int aferirAceitacaoBigDecParaImg(BigDecimal resultConvTam, boolean primInvocIteracao) {
