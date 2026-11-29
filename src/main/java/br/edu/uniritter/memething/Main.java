@@ -150,7 +150,7 @@ public class Main {
 
 	private static final String CAPTION_LS_FLAG = "--captionls", IMG_DIR_FLAG = "--imgdir", EDITED_EDGE_FLAG = "--edge",
 			FLAG_MODO_REVISAO = "--reviewtime", HELP_FLAG = "--help", DELIMIT_FRASE = ";", FNT_PADRAO = "SansSerif",
-			COR_FNT_PADRAO = "black";
+			COR_FNT_PADRAO = "black", STR_VAZIA = new String();
 	private static final double FATOR_MARG = 1.05;
 	private static final short TAM_FNT_PADRAO = 100, COMPRIM_RECUSADO_VET_STR = 0, COMPRIM_MIN_VET_IMG = 1,
 			COMPRIM_RECUSADO_VET_ARQ = COMPRIM_RECUSADO_VET_STR, COMPRIM_MAX_VET_ARQ = 500, TOT_PROP_ELEM_IMG = 3;
@@ -177,7 +177,7 @@ public class Main {
 			throws IOException, NoSuchFieldException, IllegalArgumentException, IllegalAccessException {
 		if (Arrays.asList(args).contains(HELP_FLAG)) {
 			System.out.printf(
-					"===Ajuda do programa===\nAbaixo, colchetes denotam um parâmetro facultativo:\n\n--imgdir <caminho>\tpasta que contém as imagens de amostra, uma sorteada por meme\n--captionls <caminho>\tarquivo com strings para a legenda separadas por ponto e vírgula\n[--edge <top|bottom>]\to lado vertical próximo do qual a legenda deve ser inserida\n[--reviewtime]\tperguntar se o valor sorteado deve ser descartado ou usado\n[--help]\texibir esta mensagem de ajuda e encerrar");
+					"===Ajuda do programa===\nAbaixo, colchetes denotam um parâmetro facultativo:\n\n--imgdir <caminho>\tpasta que contém as imagens de amostra, uma sorteada por meme\n--captionls <caminho>\tarquivo com strings para a legenda separadas por ponto e vírgula\n[--edge <top|bottom>]\to lado vertical próximo do qual a legenda deve ser inserida\n[--reviewtime]\tperguntar se o valor sorteado deve ser descartado ou usado\n[--help]\texibir esta mensagem de ajuda e encerrar\n");
 			return;
 		}
 		String razaoErro = aferirIntervaloComprimento(comprimMinArg, comprimMaxArg, comprimReal,
@@ -274,6 +274,7 @@ public class Main {
 			if (!escaneadr.hasNextLine())
 				return SINAL_ABORTO_OPERACIONAL;
 			String nomeCorFnt = escaneadr.nextLine();
+			nomeCorFnt = nomeCorFnt.replaceAll("", "_");
 			Color corDisponivel = procurarCorFntLocal(nomeCorFnt);
 			if (corDisponivel == null)
 				System.out.printf(
@@ -311,7 +312,7 @@ public class Main {
 	static boolean manipularComposicaoArg(String[] lsArg, int comprimReal) throws IOException {
 		boolean argTemArqFrase = false, argTemDirImg = false, ladoEdicaoEstaDef = false, conjArgEstaSuficiente = false;
 		String[] conjLegend = new String[0];
-		String ladoEdicaoVert = new String();
+		String ladoEdicaoVert = STR_VAZIA;
 		if (Arrays.asList(lsArg).contains(FLAG_MODO_REVISAO)) {
 			String[] lsArgAux = new String[0];
 			int controladrPos = -1;
@@ -326,15 +327,14 @@ public class Main {
 			}
 			lsArg = lsArgAux;
 			comprimReal = lsArg.length;
-			if (comprimReal % SALTO_LACO_VARREDURA_ARG != 0) {
-				System.out.printf(
-						"[ERRO FATAL] Lista de argumentos está incompleta (não foi informado valor para alguma flag).\n");
-				return false;
-			}
-
 			conjArtefato = new OperacaoComMeme(true);
 		} else {
 			conjArtefato = new OperacaoComMeme(false);
+		}
+		if (comprimReal % SALTO_LACO_VARREDURA_ARG != 0) {
+			System.out.printf(
+					"[ERRO FATAL] Lista de argumentos está incompleta (não foi informado valor para alguma flag).\n");
+			return false;
 		}
 		File[] lsArq = new File[0], lsArqImgValid = new File[0];
 		for (int i = 1; i < comprimReal; i += SALTO_LACO_VARREDURA_ARG) {
@@ -478,9 +478,7 @@ public class Main {
 			return null;
 		}
 		File dirAlvo = dirImg.getAbsoluteFile();
-		File[] conjArqValidAux = Files.isReadable(dirAlvo.toPath())
-				? dirAlvo.listFiles((dir, name) -> !name.equals("out"))
-				: null;
+		File[] conjArqValidAux = Files.isReadable(dirAlvo.toPath()) ? dirAlvo.listFiles() : null;
 		if (conjArqValidAux == null) {
 			System.out.printf("[ERRO FATAL] O diretório de imagens %s não é passível de leitura. Operação abortada.\n",
 					dirAlvo.getAbsolutePath());
@@ -597,8 +595,7 @@ public class Main {
 		try (FileInputStream streamEntrada = new FileInputStream(arqLegend)) {
 			leituraB = temCorte ? streamEntrada.readNBytes(limiteB) : streamEntrada.readAllBytes();
 		}
-		String texto = new String(leituraB, StandardCharsets.UTF_8).replace("\r", new String()).replace("\n",
-				new String());
+		String texto = new String(leituraB, StandardCharsets.UTF_8).replace("\r", STR_VAZIA).replace("\n", STR_VAZIA);
 		int ultimaDelimit = texto.lastIndexOf(DELIMIT_FRASE);
 		if (ultimaDelimit == -1) {
 			System.out.printf("[ERRO FATAL] Não foi encontrado o separador \";\" para indexar as frases.\n");
@@ -611,8 +608,7 @@ public class Main {
 		}
 		String[] segmentacaoBruta = texto.split(DELIMIT_FRASE);
 		for (int i = 0; i < segmentacaoBruta.length; i++) {
-			String fraseLimpa = segmentacaoBruta[i].strip();
-			fraseLimpa = fraseLimpa.replaceAll("\uFEFF", new String());
+			String fraseLimpa = segmentacaoBruta[i].replace("\uFEFF", STR_VAZIA).strip();
 			if (!fraseLimpa.isEmpty()) {
 				conjLegend = conjLegend.length == 0 ? new String[1] : Arrays.copyOf(conjLegend, conjLegend.length + 1);
 				conjLegend[(conjLegend.length - 1)] = fraseLimpa;
@@ -713,7 +709,7 @@ public class Main {
 		if (nomeCorFnt == null)
 			return null;
 		try {
-			nomeCorFnt = nomeCorFnt.strip().toUpperCase(Locale.ROOT);
+			nomeCorFnt = nomeCorFnt.toUpperCase(Locale.ROOT);
 			if (nomeCorFnt.length() == 0)
 				return null;
 			if (nomeCorFnt.equals("LIGHTGRAY") || nomeCorFnt.equals("DARKGRAY")) {
@@ -731,8 +727,9 @@ public class Main {
 
 	static Graphics desenharStringEmImg(BufferedImage imgAleat, String frase, String ladoVertEscrita,
 			AttributedString atrTxt) {
-		if (frase == null) {
-			System.out.printf("[ERRO] Frase a ser utilizada não pode ser nula.\n");
+		if (imgAleat == null || frase == null || frase.isEmpty()) {
+			System.out.printf(
+					"[ERRO] Imagem sorteada não pode ser inválida e frase a ser utilizada não pode ser nula ou estar vazia.\n");
 			return null;
 		}
 		Object atrFamFnt = atrTxt != null ? atrTxt.getIterator().getAttribute(TextAttribute.FAMILY)
