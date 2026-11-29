@@ -156,8 +156,7 @@ public class Main {
 			COMPRIM_RECUSADO_VET_ARQ = COMPRIM_RECUSADO_VET_STR, COMPRIM_MAX_VET_ARQ = 500, TOT_PROP_ELEM_IMG = 3;
 	private static final byte SINAL_ENCERRAMENTO = -1, SINAL_OPCAO_INVALIDA = -2, SINAL_CANCELAMENTO = -3,
 			SINAL_ABORTO_OPERACIONAL = SINAL_ENCERRAMENTO, COMPRIM_MIN_ARG = 4, COMPRIM_MAX_ARG = 7,
-			COMPRIM_MIN_ARG_IMPAR = 5, COMPRIM_MAX_ARG_PAR = 6, COMPRIM_SUFIXO_CORES_CINZA = 4,
-			SALTO_LACO_VARREDURA_ARG = 2;
+			COMPRIM_MIN_ARG_IMPAR = 5, COMPRIM_MAX_ARG_PAR = 6, SALTO_LACO_VARREDURA_ARG = 2;
 	private static final BigDecimal TAM_MAX_KB_ARQ_IMG = new BigDecimal(5000),
 			TAM_MIN_KB_ARQ_IMG = new BigDecimal("0.008"), TAM_MAX_KB_ARQ_STR = new BigDecimal(32),
 			TAM_MIN_KB_ARQ_STR = new BigDecimal("0.002"), FATR_B_CONVERSAO = new BigDecimal(1000);
@@ -274,7 +273,7 @@ public class Main {
 			if (!escaneadr.hasNextLine())
 				return SINAL_ABORTO_OPERACIONAL;
 			String nomeCorFnt = escaneadr.nextLine();
-			nomeCorFnt = nomeCorFnt.replaceAll("", "_");
+			nomeCorFnt = nomeCorFnt.strip().replaceAll("(?U)\\s+", "_").toUpperCase(Locale.ROOT);
 			Color corDisponivel = procurarCorFntLocal(nomeCorFnt);
 			if (corDisponivel == null)
 				System.out.printf(
@@ -706,18 +705,9 @@ public class Main {
 	}
 
 	static Color procurarCorFntLocal(String nomeCorFnt) {
-		if (nomeCorFnt == null)
+		if (nomeCorFnt == null || nomeCorFnt.length() == 0)
 			return null;
 		try {
-			nomeCorFnt = nomeCorFnt.toUpperCase(Locale.ROOT);
-			if (nomeCorFnt.length() == 0)
-				return null;
-			if (nomeCorFnt.equals("LIGHTGRAY") || nomeCorFnt.equals("DARKGRAY")) {
-				int indCorte = nomeCorFnt.length() - COMPRIM_SUFIXO_CORES_CINZA;
-				String strReform, sufixoCor = nomeCorFnt.substring(indCorte);
-				strReform = nomeCorFnt.substring(0, indCorte).concat("_").concat(sufixoCor);
-				nomeCorFnt = strReform;
-			}
 			Object corDeriv = Color.class.getField(nomeCorFnt).get(null);
 			return (corDeriv instanceof Color) ? Color.class.cast(corDeriv) : null;
 		} catch (NoSuchFieldException | IllegalAccessException e) {
