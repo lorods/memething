@@ -43,7 +43,7 @@ public class Main {
 		private String ladoEdicaoVertOperacional;
 		private boolean revisaoOperacionalAtiv;
 		private File[] lsArqOperacional;
-		private String[] formatArqDeImgOperacional;
+		private String[] formatArqDeImgOperacional = new String[0];
 		private BigDecimal[] tamArqKB;
 
 		protected OperacaoComMeme() {
@@ -166,6 +166,7 @@ public class Main {
 			.withZone(ZoneId.systemDefault());
 	private static OperacaoComMeme conjArtefato;
 	private static short indImgSelec;
+	private static String formatImgIterAtual;
 
 	public static void main(String[] args) throws NoSuchFieldException, IllegalAccessException, IOException {
 		final int comprimReal = args.length;
@@ -330,7 +331,7 @@ public class Main {
 		} else {
 			conjArtefato = new OperacaoComMeme(false);
 		}
-		File[] lsArq = new File[0];
+		File[] lsArq = new File[0], lsArqImgValid = new File[0];
 		for (int i = 1; i < comprimReal; i += SALTO_LACO_VARREDURA_ARG) {
 			if (!argTemDirImg) {
 				if (lsArg[(i - 1)].equals(IMG_DIR_FLAG)) {
@@ -345,39 +346,27 @@ public class Main {
 									"[ERRO FATAL] Não existe nenhum arquivo elegível na pasta informada. É necessário pelo menos um arquivo que seja uma imagem.");
 							return false;
 						}
+						String[] formatImgDeArq = new String[0];
+						BigDecimal[] tamArqKBValid = new BigDecimal[0];
 						BigDecimal[][] lsProp = new BigDecimal[0][0];
-						int indProp = 0;
 						BufferedImage imgLidaAtual;
 						for (int j = 0; j < lsArq.length; j++) {
-							imgLidaAtual = obterImgDeArq(lsArq[j], true);
+							imgLidaAtual = obterImgDeArq(lsArq[j]);
 							if (imgLidaAtual != null) {
-								indProp = lsProp.length;
-								if (lsProp.length == 0) {
-									lsProp = new BigDecimal[1][TOT_PROP_ELEM_IMG];
-									lsProp[indProp][0] = conjArtefato.getTamArqKB()[j];
-									lsProp[indProp][1] = BigDecimal.valueOf(imgLidaAtual.getWidth());
-									lsProp[indProp][2] = BigDecimal.valueOf(imgLidaAtual.getHeight());
-								} else {
-									lsProp = Arrays.copyOf(lsProp, lsProp.length + 1);
-									lsProp[lsProp.length - 1] = new BigDecimal[] { conjArtefato.getTamArqKB()[j],
-											BigDecimal.valueOf(imgLidaAtual.getWidth()),
-											BigDecimal.valueOf(imgLidaAtual.getHeight()) };
-								}
-								System.out.printf(
-										"Imagem %s carregada com sucesso. Propriedades — tamanho, largura, altura:\n",
-										lsArq[j].getAbsolutePath());
-								String[] unid = new String[] { "KB", "px" };
-								System.out.printf("%s %s", lsProp[indProp][0].toPlainString(), unid[0]);
-								for (int k = 1; k < TOT_PROP_ELEM_IMG; k++) {
-									System.out.printf(", %s %s", lsProp[indProp][k].toPlainString(), unid[1]);
-								}
-								System.out.printf(".\n\n");
+								lsArqImgValid = preencherOuConcatVet(lsArqImgValid, lsArq[j], lsArqImgValid.length);
+								formatImgDeArq = Arrays.copyOf(formatImgDeArq, formatImgDeArq.length + 1);
+								formatImgDeArq[formatImgDeArq.length - 1] = formatImgIterAtual;
+								tamArqKBValid = Arrays.copyOf(tamArqKBValid, tamArqKBValid.length + 1);
+								tamArqKBValid[tamArqKBValid.length - 1] = conjArtefato.getTamArqKB()[j];
+								lsProp = manipularLsProp(lsArq, lsProp, imgLidaAtual, j);
 							}
 						}
 						System.out.printf("\n");
-						if (lsProp.length >= COMPRIM_MIN_VET_IMG)
+						if (lsProp.length >= COMPRIM_MIN_VET_IMG) {
+							conjArtefato.setFormatArqDeImgOperacional(formatImgDeArq);
+							conjArtefato.setTamArqKB(tamArqKBValid);
 							argTemDirImg = true;
-						else {
+						} else {
 							System.out.printf("[ERRO FATAL] Diretório não contém imagens.");
 							return false;
 						}
@@ -412,7 +401,7 @@ public class Main {
 				}
 			}
 			if (argTemDirImg && argTemArqFrase) {
-				conjArtefato.setLsArq(lsArq);
+				conjArtefato.setLsArq(lsArqImgValid);
 				conjArtefato.setConjLegend(conjLegend);
 
 				if (ladoEdicaoEstaDef) {
@@ -430,6 +419,31 @@ public class Main {
 					.printf("[ERRO FATAL] Argumentos necessários ausentes; pelo menos um desconhecido foi informado.");
 			return false;
 		}
+	}
+
+	static BigDecimal[][] manipularLsProp(File[] lsArq, BigDecimal[][] lsProp, BufferedImage imgLidaAtual,
+			int posAtualLsArq) {
+		int indProp;
+		indProp = lsProp.length;
+		if (lsProp.length == 0) {
+			lsProp = new BigDecimal[1][TOT_PROP_ELEM_IMG];
+			lsProp[indProp][0] = conjArtefato.getTamArqKB()[posAtualLsArq];
+			lsProp[indProp][1] = BigDecimal.valueOf(imgLidaAtual.getWidth());
+			lsProp[indProp][2] = BigDecimal.valueOf(imgLidaAtual.getHeight());
+		} else {
+			lsProp = Arrays.copyOf(lsProp, lsProp.length + 1);
+			lsProp[lsProp.length - 1] = new BigDecimal[] { conjArtefato.getTamArqKB()[posAtualLsArq],
+					BigDecimal.valueOf(imgLidaAtual.getWidth()), BigDecimal.valueOf(imgLidaAtual.getHeight()) };
+		}
+		System.out.printf("Imagem %s carregada com sucesso. Propriedades — tamanho, largura, altura:\n",
+				lsArq[posAtualLsArq].getAbsolutePath());
+		String[] unid = new String[] { "KB", "px" };
+		System.out.printf("%s %s", lsProp[indProp][0].toPlainString(), unid[0]);
+		for (int k = 1; k < TOT_PROP_ELEM_IMG; k++) {
+			System.out.printf(", %s %s", lsProp[indProp][k].toPlainString(), unid[1]);
+		}
+		System.out.printf(".\n\n");
+		return lsProp;
 	}
 
 	protected static short obterTotalCarregavelArq(int compVetArq) {
@@ -494,8 +508,8 @@ public class Main {
 		return conjArqValid;
 	}
 
-	static BufferedImage obterImgDeArq(File arq, boolean temConjArtefato) {
-		String[] formatArqDeImg = new String[0];
+	static BufferedImage obterImgDeArq(File arq) {
+		formatImgIterAtual = null;
 		String formatImgAtual;
 		BufferedImage imgLidaAtual;
 		ImageReader leitorImgAtual = null;
@@ -537,14 +551,7 @@ public class Main {
 				leitorImgAtual.dispose();
 			}
 		}
-		formatArqDeImg = conjArtefato.getFormatArqDeImgOperacional();
-		if (formatArqDeImg != null) {
-			formatArqDeImg = formatArqDeImg.length == 0 ? new String[1]
-					: Arrays.copyOf(formatArqDeImg, (formatArqDeImg.length + 1));
-			formatArqDeImg[(formatArqDeImg.length - 1)] = formatImgAtual;
-			if (temConjArtefato)
-				conjArtefato.setFormatArqDeImgOperacional(formatArqDeImg);
-		}
+		formatImgIterAtual = formatImgAtual;
 		return imgLidaAtual;
 	}
 
@@ -629,7 +636,9 @@ public class Main {
 			} else
 				break;
 		}
-		BufferedImage imgOrig = obterImgDeArq(lsArq[aleatSegur], true);
+		BufferedImage imgOrig = obterImgDeArq(lsArq[aleatSegur]);
+		if (imgOrig == null)
+			return null;
 		BufferedImage imgCopia;
 		if ((conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPEG")
 				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPG")
