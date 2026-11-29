@@ -153,16 +153,17 @@ public class Main {
 	 * com menos bytes do que sua assinatura mágica pode ser uma imagem válida) e no
 	 * máximo com 5000 KB, caso contrário pulá-la 3: Receber no mínimo quatro
 	 * argumentos conhecidos e no máximo sete argumentos conhecidos; ignorar
-	 * argumentos desconhecidos
+	 * argumentos desconhecidos 4: Receber no mínimo um arquivo e no máximo 500
+	 * arquivos
 	 */
 
 	private static final String CAPTION_LS_FLAG = "--captionls", IMG_DIR_FLAG = "--imgdir", EDITED_EDGE_FLAG = "--edge",
 			REVIEW_MODE_FLAG = "--reviewtime", HELP_FLAG = "--help", DELIMIT_FRASE = ";", FNT_PADRAO = "SansSerif",
 			COR_FNT_PADRAO = "black";
-	private static final int COMPRIM_RECUSADO_VET_STR = 0, COMPRIM_MIN_VET_IMG = 1, COMPRIM_MIN_ARG = 4,
-			COMPRIM_MAX_ARG = 7;
 	private static final double FATOR_MARG = 1.05;
-	private static final short TAM_FNT_PADRAO = 100;
+	private static final short TAM_FNT_PADRAO = 100, COMPRIM_RECUSADO_VET_STR = 0, COMPRIM_MIN_VET_IMG = 1,
+			COMPRIM_MIN_ARG = 4, COMPRIM_MAX_ARG = 7, COMPRIM_RECUSADO_VET_ARQ = COMPRIM_RECUSADO_VET_STR,
+			COMPRIM_MAX_VET_ARQ = 500;
 	private static final BigDecimal TAM_MAX_KB_ARQ_IMG = new BigDecimal(5000),
 			TAM_MIN_KB_ARQ_IMG = new BigDecimal("0.008"), TAM_MAX_KB_ARQ_STR = new BigDecimal(Integer.SIZE),
 			TAM_MIN_KB_ARQ_STR = new BigDecimal("0.002"), FATR_B_CONVERSAO = new BigDecimal(1000);
@@ -343,7 +344,7 @@ public class Main {
 						lsarq = aferirItemFilho(dirimg);
 						if (lsarq == null) {
 							return null;
-						} else if (lsarq.length == 0) {
+						} else if (lsarq.length == COMPRIM_RECUSADO_VET_ARQ) {
 							System.out.printf(
 									"[ERRO FATAL] Não existe nenhum arquivo elegível na pasta informada. É necessário pelo menos um arquivo que seja uma imagem.");
 							return null;
@@ -453,6 +454,10 @@ public class Main {
 		return conjArtefRetornado;
 	}
 
+	protected static short obterTotalCarregavelArq(int compVetArq) {
+		return (short) (compVetArq <= COMPRIM_MAX_VET_ARQ ? compVetArq : COMPRIM_MAX_VET_ARQ);
+	}
+
 	static int aferirAceitacaoBigDecParaImg(BigDecimal resultConvTam, boolean primInvocIteracao) {
 		return primInvocIteracao ? resultConvTam.compareTo(TAM_MIN_KB_ARQ_IMG)
 				: resultConvTam.compareTo(TAM_MAX_KB_ARQ_IMG);
@@ -478,7 +483,8 @@ public class Main {
 		}
 		File[] conjArqValid = new File[0];
 		File arq;
-		for (int i = 0; i < conjArqValidAux.length; i++) {
+		short limCarregavel = obterTotalCarregavelArq(conjArqValidAux.length);
+		for (short i = 0; limCarregavel > conjArqValid.length && i < conjArqValidAux.length; i++) {
 			arq = conjArqValidAux[i];
 			if (arq.isFile()) {
 				conjArqValid = conjArqValid.length == 0 ? new File[1]
@@ -530,7 +536,8 @@ public class Main {
 			texto = texto.substring(0, ultimaDelimit); // descarta a frase final cortada no limite de 32 KB
 		String[] segmentacaoBruta = texto.split(DELIMIT_FRASE);
 		for (int i = 0; i < segmentacaoBruta.length; i++) {
-			String fraseLimpa = segmentacaoBruta[i].contains("\u0020") ? segmentacaoBruta[i].trim()
+			String fraseLimpa = (segmentacaoBruta[i].contains("\u0020") || segmentacaoBruta[i].contains("\t"))
+					? segmentacaoBruta[i].strip()
 					: segmentacaoBruta[i];
 			if (!fraseLimpa.isEmpty()) {
 				conjlegend = conjlegend.length == 0 ? new String[1] : Arrays.copyOf(conjlegend, conjlegend.length + 1);
@@ -586,8 +593,8 @@ public class Main {
 					return null;
 				String decisaorev = escaneadr.nextLine();
 				decisaorev = decisaorev.toLowerCase(Locale.ROOT);
-				if (decisaorev.contains("\u0020")) {
-					decisaorev = decisaorev.trim();
+				if (decisaorev.contains("\u0020") || decisaorev.contains("\t")) {
+					decisaorev = decisaorev.strip();
 				}
 				if (!decisaorev.equals("não") && !decisaorev.equals("nao"))
 					break;
@@ -615,8 +622,8 @@ public class Main {
 					return null;
 				String decisaorev = escaneadr.nextLine();
 				decisaorev = decisaorev.toLowerCase(Locale.ROOT);
-				if (decisaorev.contains("\u0020")) {
-					decisaorev = decisaorev.trim();
+				if (decisaorev.contains("\u0020") || decisaorev.contains("\t")) {
+					decisaorev = decisaorev.strip();
 				}
 				if (!decisaorev.equals("não") && !decisaorev.equals("nao"))
 					break;
@@ -630,9 +637,14 @@ public class Main {
 		return ALEAT_SEGUR.nextInt(comprim);
 	}
 
-	static boolean aferirDisponibilidadeFnt(String nomefamiliafnt) {
-		String[] bibfnt = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
-		return Arrays.asList(bibfnt).contains(nomefamiliafnt);
+	static boolean aferirDisponibilidadeFnt(String nomeFamiliaFnt) {
+		if (nomeFamiliaFnt.contains("\u0020") || nomeFamiliaFnt.contains("\t")) {
+			nomeFamiliaFnt = nomeFamiliaFnt.strip();
+		}
+		nomeFamiliaFnt = String.valueOf(Character.toUpperCase(nomeFamiliaFnt.charAt(0)))
+				.concat(nomeFamiliaFnt.substring(COMPRIM_MIN_VET_IMG).toLowerCase());
+		String[] bibFnt = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
+		return Arrays.asList(bibFnt).contains(nomeFamiliaFnt);
 	}
 
 	static Color procurarFntLocal(String nomeCorFnt) {
