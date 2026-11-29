@@ -348,9 +348,8 @@ public class Main {
 						BigDecimal[][] lsProp = new BigDecimal[0][0];
 						int indProp = 0;
 						BufferedImage imgLidaAtual;
-						String[] formatImgDeArq = new String[0];
 						for (int j = 0; j < lsArq.length; j++) {
-							imgLidaAtual = obterImgDeArq(lsArq[j], formatImgDeArq, true);
+							imgLidaAtual = obterImgDeArq(lsArq[j], true);
 							if (imgLidaAtual != null) {
 								indProp = lsProp.length;
 								if (lsProp.length == 0) {
@@ -495,7 +494,8 @@ public class Main {
 		return conjArqValid;
 	}
 
-	static BufferedImage obterImgDeArq(File arq, String[] formatArqDeImg, boolean temConjArtefato) {
+	static BufferedImage obterImgDeArq(File arq, boolean temConjArtefato) {
+		String[] formatArqDeImg = new String[0];
 		String formatImgAtual;
 		BufferedImage imgLidaAtual;
 		ImageReader leitorImgAtual = null;
@@ -537,6 +537,7 @@ public class Main {
 				leitorImgAtual.dispose();
 			}
 		}
+		formatArqDeImg = conjArtefato.getFormatArqDeImgOperacional();
 		if (formatArqDeImg != null) {
 			formatArqDeImg = formatArqDeImg.length == 0 ? new String[1]
 					: Arrays.copyOf(formatArqDeImg, (formatArqDeImg.length + 1));
@@ -628,7 +629,7 @@ public class Main {
 			} else
 				break;
 		}
-		BufferedImage imgOrig = obterImgDeArq(lsArq[aleatSegur], null, true);
+		BufferedImage imgOrig = obterImgDeArq(lsArq[aleatSegur], true);
 		BufferedImage imgCopia;
 		if ((conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPEG")
 				|| conjArtefato.getFormatArqDeImgOperacional()[aleatSegur].equalsIgnoreCase("JPG")
