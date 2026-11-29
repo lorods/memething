@@ -208,7 +208,7 @@ public class Main {
 		byte selecaoMenu = 0;
 		while (!escaneadr.hasNextByte()) {
 			if (!escaneadr.hasNextLine()) {
-				return SINAL_ABORTO_OPERACIONAL; // evita erro caso a entrada seja encerrada (Ctrl+Z / Ctrl+D)
+				return SINAL_ABORTO_OPERACIONAL; // evita erro caso a entrada seja encerrada com Ctrl+Z ou Ctrl+D
 			}
 			System.out.printf("Opção inválida! Digite um número inteiro de 1 a 4 correspondente à devida opção: ");
 			escaneadr.nextLine();
@@ -355,7 +355,9 @@ public class Main {
 						BigDecimal[] tamArqKBValid = new BigDecimal[0];
 						BigDecimal[][] lsProp = new BigDecimal[0][0];
 						BufferedImage imgLidaAtual;
-						for (int j = 0; j < lsArq.length; j++) {
+						short limCarregavel = obterTotalCarregavelArq(lsArq.length);
+						int j = 0;
+						for (; j < lsArq.length && lsArqImgValid.length < limCarregavel; j++) {
 							imgLidaAtual = obterImgDeArq(lsArq[j]);
 							if (imgLidaAtual != null) {
 								lsArqImgValid = preencherOuConcatVet(lsArqImgValid, lsArq[j], lsArqImgValid.length);
@@ -366,6 +368,11 @@ public class Main {
 								tamArqKBValid[tamArqKBValid.length - 1] = tamArqAtualKB;
 								lsProp = manipularLsProp(lsArq[j], lsProp, imgLidaAtual, tamArqAtualKB);
 							}
+						}
+						if (lsArqImgValid.length == COMPRIM_MAX_VET_ARQ && j < lsArq.length) {
+							System.out.printf(
+									"[AVISO] Capacidade de imagens carregáveis atingida (%d). Se havia mais alguma imagem válida na pasta além desse limite, não foi acrescentada.\n",
+									COMPRIM_MAX_VET_ARQ);
 						}
 						System.out.printf("\n");
 						if (lsProp.length >= COMPRIM_MIN_VET_IMG) {
@@ -480,11 +487,9 @@ public class Main {
 			return null;
 		}
 		File[] conjArqValid = new File[0];
-		File arq = null;
-		short limCarregavel = obterTotalCarregavelArq(conjArqValidAux.length);
+		File arq;
 		BigDecimal[] tamArqKB = new BigDecimal[0];
-		int i = 0;
-		for (; limCarregavel > conjArqValid.length && i < conjArqValidAux.length; i++) {
+		for (int i = 0; i < conjArqValidAux.length; i++) {
 			arq = conjArqValidAux[i];
 			if (!arq.isFile()) {
 				continue;
@@ -505,10 +510,6 @@ public class Main {
 			tamArqKB = tamArqKB.length == 0 ? new BigDecimal[1] : Arrays.copyOf(tamArqKB, (tamArqKB.length + 1));
 			tamArqKB[(tamArqKB.length - 1)] = resultConvTam;
 		}
-		if (conjArqValid.length == COMPRIM_MAX_VET_ARQ && i < conjArqValidAux.length && arq != null && arq.isFile())
-			System.out.printf(
-					"[AVISO] Capacidade de imagens carregáveis atingida (%d). Se havia mais algum arquivo dentro da pasta e dentro da faixa de tamanho aceita, não foi acrescentado.\n",
-					COMPRIM_MAX_VET_ARQ);
 		if (temConjArtefato && conjArtefato != null)
 			conjArtefato.setTamArqKB(tamArqKB);
 		return conjArqValid;
