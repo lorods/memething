@@ -117,8 +117,8 @@ public class Main {
 		private static final long serialVersionUID = 1L;
 		private static final AtrPersonalizadoStr COR_FNT = new AtrPersonalizadoStr("cor_fnt");
 
-		protected AtrPersonalizadoStr(String corfnt) {
-			super(corfnt);
+		protected AtrPersonalizadoStr(String corFnt) {
+			super(corFnt);
 		}
 	}
 
@@ -138,7 +138,7 @@ public class Main {
 	}
 
 	/*
-	 * Regras de negócio: 1: Processar ao menos uma string (>1 byte) do arquivo com
+	 * Regras de negócio: 1: Processar ao menos uma string (>=1 byte) do arquivo com
 	 * frases de legenda e no máximo 32 KB do arquivo, caso contrário pular
 	 * restantes 2: Processar uma imagem com no mínimo 8 bytes (nenhum arquivo PNG
 	 * com menos bytes do que sua assinatura mágica pode ser uma imagem válida) e no
@@ -274,7 +274,6 @@ public class Main {
 			if (!escaneadr.hasNextLine())
 				return SINAL_ABORTO_OPERACIONAL;
 			String nomeCorFnt = escaneadr.nextLine();
-			nomeCorFnt = nomeCorFnt.strip();
 			Color corDisponivel = procurarCorFntLocal(nomeCorFnt);
 			if (corDisponivel == null)
 				System.out.printf(
@@ -285,7 +284,7 @@ public class Main {
 			}
 		}
 		case ENCERRAR_PROG -> {
-			System.out.printf("Encerramento solicitado.");
+			System.out.printf("Encerramento solicitado.\n");
 			return SINAL_ENCERRAMENTO;
 		}
 		default -> {
@@ -327,6 +326,12 @@ public class Main {
 			}
 			lsArg = lsArgAux;
 			comprimReal = lsArg.length;
+			if (comprimReal % SALTO_LACO_VARREDURA_ARG != 0) {
+				System.out.printf(
+						"[ERRO FATAL] Lista de argumentos está incompleta (não foi informado valor para alguma flag).\n");
+				return false;
+			}
+
 			conjArtefato = new OperacaoComMeme(true);
 		} else {
 			conjArtefato = new OperacaoComMeme(false);
@@ -343,7 +348,7 @@ public class Main {
 							return false;
 						} else if (lsArq.length == COMPRIM_RECUSADO_VET_ARQ) {
 							System.out.printf(
-									"[ERRO FATAL] Não existe nenhum arquivo elegível na pasta informada. É necessário pelo menos um arquivo que seja uma imagem.");
+									"[ERRO FATAL] Não existe nenhum arquivo elegível na pasta informada. É necessário pelo menos um arquivo que seja uma imagem.\n");
 							return false;
 						}
 						String[] formatImgDeArq = new String[0];
@@ -357,8 +362,9 @@ public class Main {
 								formatImgDeArq = Arrays.copyOf(formatImgDeArq, formatImgDeArq.length + 1);
 								formatImgDeArq[formatImgDeArq.length - 1] = formatImgIterAtual;
 								tamArqKBValid = Arrays.copyOf(tamArqKBValid, tamArqKBValid.length + 1);
-								tamArqKBValid[tamArqKBValid.length - 1] = conjArtefato.getTamArqKB()[j];
-								lsProp = manipularLsProp(lsArq, lsProp, imgLidaAtual, j);
+								BigDecimal tamArqAtualKB = conjArtefato.getTamArqKB()[j];
+								tamArqKBValid[tamArqKBValid.length - 1] = tamArqAtualKB;
+								lsProp = manipularLsProp(lsArq[j], lsProp, imgLidaAtual, tamArqAtualKB);
 							}
 						}
 						System.out.printf("\n");
@@ -367,11 +373,11 @@ public class Main {
 							conjArtefato.setTamArqKB(tamArqKBValid);
 							argTemDirImg = true;
 						} else {
-							System.out.printf("[ERRO FATAL] Diretório não contém imagens.");
+							System.out.printf("[ERRO FATAL] Diretório não contém imagens.\n");
 							return false;
 						}
 					} else {
-						System.out.printf("[ERRO FATAL] Pasta informada não existe.");
+						System.out.printf("[ERRO FATAL] Pasta informada não existe.\n");
 						return false;
 					}
 				}
@@ -386,7 +392,7 @@ public class Main {
 						System.out.printf("\nStrings de frases: %s\n\n", resgatarStringDeArrComPontuacao(conjLegend));
 						argTemArqFrase = true;
 					} else {
-						System.out.printf("[ERRO FATAL] Arquivo de frases informado não existe.");
+						System.out.printf("[ERRO FATAL] Arquivo de frases informado não existe.\n");
 						return false;
 					}
 				}
@@ -415,28 +421,28 @@ public class Main {
 			conjArtefato.setLadoEdicaoVert(LadoEditavelImg.TOPO.toString());
 			return true;
 		} else {
-			System.out
-					.printf("[ERRO FATAL] Argumentos necessários ausentes; pelo menos um desconhecido foi informado.");
+			System.out.printf(
+					"[ERRO FATAL] Argumentos necessários ausentes; pelo menos um desconhecido foi informado.\n");
 			return false;
 		}
 	}
 
-	static BigDecimal[][] manipularLsProp(File[] lsArq, BigDecimal[][] lsProp, BufferedImage imgLidaAtual,
-			int posAtualLsArq) {
+	static BigDecimal[][] manipularLsProp(File arqIterAtual, BigDecimal[][] lsProp, BufferedImage imgLidaAtual,
+			BigDecimal tamArqAtualKB) {
 		int indProp;
 		indProp = lsProp.length;
 		if (lsProp.length == 0) {
 			lsProp = new BigDecimal[1][TOT_PROP_ELEM_IMG];
-			lsProp[indProp][0] = conjArtefato.getTamArqKB()[posAtualLsArq];
+			lsProp[indProp][0] = tamArqAtualKB;
 			lsProp[indProp][1] = BigDecimal.valueOf(imgLidaAtual.getWidth());
 			lsProp[indProp][2] = BigDecimal.valueOf(imgLidaAtual.getHeight());
 		} else {
 			lsProp = Arrays.copyOf(lsProp, lsProp.length + 1);
-			lsProp[lsProp.length - 1] = new BigDecimal[] { conjArtefato.getTamArqKB()[posAtualLsArq],
-					BigDecimal.valueOf(imgLidaAtual.getWidth()), BigDecimal.valueOf(imgLidaAtual.getHeight()) };
+			lsProp[lsProp.length - 1] = new BigDecimal[] { tamArqAtualKB, BigDecimal.valueOf(imgLidaAtual.getWidth()),
+					BigDecimal.valueOf(imgLidaAtual.getHeight()) };
 		}
 		System.out.printf("Imagem %s carregada com sucesso. Propriedades — tamanho, largura, altura:\n",
-				lsArq[posAtualLsArq].getAbsolutePath());
+				arqIterAtual.getAbsolutePath());
 		String[] unid = new String[] { "KB", "px" };
 		System.out.printf("%s %s", lsProp[indProp][0].toPlainString(), unid[0]);
 		for (int k = 1; k < TOT_PROP_ELEM_IMG; k++) {
@@ -455,16 +461,16 @@ public class Main {
 				: resultConvTam.compareTo(TAM_MAX_KB_ARQ_IMG);
 	}
 
-	static BigDecimal converterValBParaKB(long compLsarq) {
-		BigDecimal resultConvTam = new BigDecimal(compLsarq).divide(FATR_B_CONVERSAO);
+	static BigDecimal converterValBParaKB(long compLsArq) {
+		BigDecimal resultConvTam = new BigDecimal(compLsArq).divide(FATR_B_CONVERSAO);
 		return resultConvTam;
 	}
 
-	static File[] carregarLsArqImagetic(File dirimg, boolean temConjArtefato) {
-		if (dirimg == null || !dirimg.isDirectory()) {
+	static File[] carregarLsArqImagetic(File dirImg, boolean temConjArtefato) {
+		if (dirImg == null || !dirImg.isDirectory()) {
 			return null;
 		}
-		File dirAlvo = dirimg.getAbsoluteFile();
+		File dirAlvo = dirImg.getAbsoluteFile();
 		File[] conjArqValidAux = Files.isReadable(dirAlvo.toPath())
 				? dirAlvo.listFiles((dir, name) -> !name.equals("out"))
 				: null;
@@ -501,14 +507,16 @@ public class Main {
 		}
 		if (conjArqValid.length == COMPRIM_MAX_VET_ARQ && i < conjArqValidAux.length && arq != null && arq.isFile())
 			System.out.printf(
-					"[AVISO] Capacidade de imagens carregáveis atingida (%d). Nenhum arquivo da pasta dentro da faixa de tamanho aceita será acrescentado além desse número.\n",
+					"[AVISO] Capacidade de imagens carregáveis atingida (%d). Se havia mais algum arquivo dentro da pasta e dentro da faixa de tamanho aceita, não foi acrescentado.\n",
 					COMPRIM_MAX_VET_ARQ);
-		if (temConjArtefato)
+		if (temConjArtefato && conjArtefato != null)
 			conjArtefato.setTamArqKB(tamArqKB);
 		return conjArqValid;
 	}
 
 	static BufferedImage obterImgDeArq(File arq) {
+		if (arq == null || !arq.isFile())
+			return null;
 		formatImgIterAtual = null;
 		String formatImgAtual;
 		BufferedImage imgLidaAtual;
@@ -555,13 +563,15 @@ public class Main {
 		return imgLidaAtual;
 	}
 
-	static File[] preencherOuConcatVet(File[] lsarq, File arqAtual, int pos) {
-		lsarq = lsarq.length == 0 ? new File[1] : Arrays.copyOf(lsarq, (lsarq.length + 1));
-		lsarq[pos] = arqAtual;
-		return lsarq;
+	static File[] preencherOuConcatVet(File[] lsArq, File arqAtual, int pos) {
+		lsArq = lsArq.length == 0 ? new File[1] : Arrays.copyOf(lsArq, (lsArq.length + 1));
+		lsArq[pos] = arqAtual;
+		return lsArq;
 	}
 
 	static String[] validarArqFrase(String caminhoArq) throws IOException {
+		if (caminhoArq == null)
+			return null;
 		File arqLegend = new File(caminhoArq);
 		if (!arqLegend.isFile())
 			return null;
@@ -601,6 +611,7 @@ public class Main {
 		String[] segmentacaoBruta = texto.split(DELIMIT_FRASE);
 		for (int i = 0; i < segmentacaoBruta.length; i++) {
 			String fraseLimpa = segmentacaoBruta[i].strip();
+			fraseLimpa = fraseLimpa.replaceAll("\uFEFF", new String());
 			if (!fraseLimpa.isEmpty()) {
 				conjLegend = conjLegend.length == 0 ? new String[1] : Arrays.copyOf(conjLegend, conjLegend.length + 1);
 				conjLegend[(conjLegend.length - 1)] = fraseLimpa;
@@ -608,7 +619,7 @@ public class Main {
 		}
 		if (conjLegend.length == COMPRIM_RECUSADO_VET_STR) {
 			System.out.printf(
-					"[ERRO FATAL] O arquivo de legendas contém apenas espaços e/ou delimitadores (\";\"). Abortada a execução.");
+					"[ERRO FATAL] O arquivo de legendas contém apenas espaços e/ou delimitadores (\";\"). Abortada a execução.\n");
 			return null;
 		}
 		return conjLegend;
@@ -659,24 +670,24 @@ public class Main {
 		return imgCopia;
 	}
 
-	static String obterFraseAleatoria(String[] conjlegend, boolean revisaoAtiv, Scanner escaneadr) {
+	static String obterFraseAleatoria(String[] conjLegend, boolean revisaoAtiv, Scanner escaneadr) {
 		int indAleatSegur;
 		for (;;) {
-			indAleatSegur = obterNumAleatSegur(conjlegend.length);
+			indAleatSegur = obterNumAleatSegur(conjLegend.length);
 			if (revisaoAtiv) {
 				System.out.printf(
 						"A frase aleatória selecionada é %s. Você deseja continuar com ela? Digite \"não\" se não quiser, caso contrário \"sim\" ou qualquer outro valor: ",
-						conjlegend[indAleatSegur]);
+						conjLegend[indAleatSegur]);
 				if (!escaneadr.hasNextLine())
 					return null;
-				String decisaorev = escaneadr.nextLine();
-				decisaorev = decisaorev.toLowerCase(Locale.ROOT).strip();
-				if (!decisaorev.equals("não") && !decisaorev.equals("nao"))
+				String decisaoRev = escaneadr.nextLine();
+				decisaoRev = decisaoRev.toLowerCase(Locale.ROOT).strip();
+				if (!decisaoRev.equals("não") && !decisaoRev.equals("nao"))
 					break;
 			} else
 				break;
 		}
-		return conjlegend[indAleatSegur];
+		return conjLegend[indAleatSegur];
 	}
 
 	static int obterNumAleatSegur(int comprim) {
@@ -701,7 +712,9 @@ public class Main {
 		if (nomeCorFnt == null)
 			return null;
 		try {
-			nomeCorFnt = nomeCorFnt.toUpperCase(Locale.ROOT);
+			nomeCorFnt = nomeCorFnt.strip().toUpperCase(Locale.ROOT);
+			if (nomeCorFnt.length() == 0)
+				return null;
 			if (nomeCorFnt.equals("LIGHTGRAY") || nomeCorFnt.equals("DARKGRAY")) {
 				int indCorte = nomeCorFnt.length() - COMPRIM_SUFIXO_CORES_CINZA;
 				String strReform, sufixoCor = nomeCorFnt.substring(indCorte);
@@ -717,6 +730,10 @@ public class Main {
 
 	static Graphics desenharStringEmImg(BufferedImage imgAleat, String frase, String ladoVertEscrita,
 			AttributedString atrTxt) {
+		if (frase == null) {
+			System.out.printf("[ERRO] Frase a ser utilizada não pode ser nula.\n");
+			return null;
+		}
 		Object atrFamFnt = atrTxt != null ? atrTxt.getIterator().getAttribute(TextAttribute.FAMILY)
 				: (Object) FNT_PADRAO,
 				atrCorFnt = atrTxt != null ? atrTxt.getIterator().getAttribute(TextAttribute.FOREGROUND) : Color.BLACK;
@@ -794,15 +811,15 @@ public class Main {
 		return manipularTamFnt(contorno, null, null, imgAmostra, fntSis);
 	}
 
-	static double manipularTamFnt(Shape contorno, FontMetrics inspetorFnt, String frase, BufferedImage imgamostra,
+	static double manipularTamFnt(Shape contorno, FontMetrics inspetorFnt, String frase, BufferedImage imgAmostra,
 			Font fntSis) {
 		double largTxtNormal = contorno.getBounds2D().getWidth(), alturaTxtNormal = contorno.getBounds2D().getHeight();
 		if (inspetorFnt != null && frase != null) {
 			largTxtNormal = Math.max(largTxtNormal, inspetorFnt.stringWidth(frase));
 			alturaTxtNormal = Math.max(alturaTxtNormal, inspetorFnt.getAscent() + inspetorFnt.getDescent());
 		}
-		int largImg = imgamostra.getWidth();
-		int alturaImg = imgamostra.getHeight();
+		int largImg = imgAmostra.getWidth();
+		int alturaImg = imgAmostra.getHeight();
 		if (largTxtNormal <= 0 || alturaTxtNormal <= 0) {
 			return 0;
 		}
