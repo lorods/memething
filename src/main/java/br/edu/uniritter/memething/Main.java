@@ -204,7 +204,8 @@ public class Main {
 	static byte encaminharOpcaoMenu(Scanner escaneadr, AttributedString txtComAtr)
 			throws IOException, IllegalAccessException {
 		System.out.printf(
-				"As operações disponíveis neste programa são as seguintes:\n\n1 — Criar meme com as configurações atuais (será salvo em %s/%s)\n2 — Definir fonte tipográfica para os próximos memes (até o programa sair)\n3 — Definir cor da fonte tipográfica para os próximos memes (até o programa sair)\n4 — Encerrar programa\n\nDigite o código (1–4) correspondente à opção desejada: ");
+				"As operações disponíveis neste programa são as seguintes:\n\n1 — Criar meme com as configurações atuais (será salvo em %s/%s)\n2 — Definir fonte tipográfica para os próximos memes (até o programa sair)\n3 — Definir cor da fonte tipográfica para os próximos memes (até o programa sair)\n4 — Encerrar programa\n\nDigite o código (1–4) correspondente à opção desejada: ",
+				PREFIX_DIR_ESCRITA, SEGMNT_FIXO_CAMINHO_MEME);
 		byte selecaoMenu = 0;
 		while (!escaneadr.hasNextByte()) {
 			if (!escaneadr.hasNextLine()) {
@@ -710,9 +711,7 @@ public class Main {
 		if (nomeCorFnt == null || nomeCorFnt.length() == 0)
 			return null;
 		try {
-			Object corDeriv = Color.class.getField(
-					origAvulsa ? obterNomeCorFntNorm(nomeCorFnt) : nomeCorFnt)
-					.get(null);
+			Object corDeriv = Color.class.getField(origAvulsa ? obterNomeCorFntNorm(nomeCorFnt) : nomeCorFnt).get(null);
 			return (corDeriv instanceof Color) ? Color.class.cast(corDeriv) : null;
 		} catch (NoSuchFieldException | IllegalAccessException e) {
 			return null;
