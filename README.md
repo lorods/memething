@@ -30,9 +30,19 @@ memething --imgdir <caminho_pasta_imagens> --captionls <caminho_arquivo_legendas
 * `[--reviewtime]`: *(opcional)* ativa a confirmação interativa para aceitar ou descartar a imagem e a frase sorteadas.
 * `[--help]`: *(opcional)* exibe a ajuda de linha de comando e encerra o programa.
 
-### Comandos Maven e Java (na raiz do projeto)
+### Comandos Maven e Java (na raiz do projeto, sintaxe *bash*)
 
 ```bash
+# Declarar prefixo do Java para evitar que o mvn encontre uma VM incompatível no PATH
+# No Windows o prefixo será outro
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+
+# Para java e javac encontrarem o openjdk correto automaticamente, antes das demais versões porventura instaladas
+export PATH="$JAVA_HOME/bin:$PATH"
+
+# Confirmar que a versão do Java mostrada é 21.x...
+mvn -version
+
 # Executar a suíte de testes unitários JUnit 5
 mvn test
 
