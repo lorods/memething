@@ -1,11 +1,11 @@
 A3 — Memething. Java 21+, Maven, JUnit5 e rota estruturada.
 
 # Onde está cada objeto
-* Análise: [docs/analise.md]()
-* Código: [src/main/java/br/edu/uniritter/memething/Main.java]()
-* Testes unitários: [src/test/java/br/edu/uniritter/memething]()
-* Casos de teste:  
-* README: [README.md]()
+* Análise: [docs/analise.md](docs/analise.md)
+* Código: [src/main/java/br/edu/uniritter/memething/Main.java](src/main/java/br/edu/uniritter/memething/Main.java)
+* Testes unitários: [src/test/java/br/edu/uniritter/memething](src/test/java/br/edu/uniritter/memething)
+* Casos de teste: [docs/casos-de-teste.md](docs/casos-de-teste.md)
+* README: [README.md](README.md)
 
 # Regras
 * `agy` iniciado explicitamente com a flag --sandbox
