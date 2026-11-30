@@ -11,7 +11,7 @@ LO - AGENTS.md, README.md, agysettings.json, Main.java, [...]Test.Java
 
 LU - analise.md : 1 a 4
 
-AR -
+AR - análise.md : 5 a 6
 
 MA - 
 
