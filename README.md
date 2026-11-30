@@ -5,6 +5,16 @@
 **Linguagem e Build:** Java SE 21 + Apache Maven + JUnit 5  
 **Integrante(s) — nome (matrícula):** Lorenzo Frydrich Rodrigues (1292624370) - Matheus Amaro Vettorazzi (12926111768) - Luis Henrique Damaceno (1292615642) - Arthur Dal Soler Radaelli (1292624285)
 
+**Divisão na apresentação**: 
+
+LO - AGENTS.md, README.md, agysettings.json, Main.java, [...]Test.Java
+
+LU - 
+
+AR -
+
+MA - 
+
 ---
 
 ## Sobre o Projeto
