@@ -104,10 +104,10 @@ Após validar os argumentos e listar as imagens/frases carregadas, o menu princi
 
 ### Registro das 2 Quebras de Propósito
 
-| # | Método / Linha em `Main.java` | Alteração provocada de propósito | Teste(s) JUnit 5 que ficaram vermelhos (ou justificativa) |
-| :--- | :--- | :--- | :--- |
-| **1** | `carregarLsArqImagetic`, linha `498` | Troca de `== -1` por `<= 0` na comparação com `TAM_MIN_KB_ARQ_IMG`, rejeitando indevidamente imagens no limite inferior exato de **R2** (`8 B` = `0,008 KB`) |`OperacaoComMemeTest.carregarLsArqImageticDeveRespeitarLimitesDeTamanho(int, int)[2]` (linha `164` — `AssertionFailedError: expected: <1> but was: <0>`) |
-| **2** | `manipularTamFnt`, linha `825` | Remoção de `* FATOR_MARG` no denominador de `tamFntRefLarg`, eliminando a folga mínima obrigatória de `5%` no redimensionamento horizontal da legenda (**R5**) | `GenericoTest.manipularTamFntDeveManterOuReduzirProporcionalmenteComMargemDe5PorCento` (linha `127` — `AssertionFailedError: expected: <true> but was: <false>`)
+| #     | Método / Linha em `Main.java`        | Alteração provocada de propósito                                                                                                                               | Teste(s) JUnit 5 que ficaram vermelhos                                                                                                                           |
+| :---- | :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1** | `carregarLsArqImagetic`, linha `498` | Troca de `== -1` por `<= 0` na comparação com `TAM_MIN_KB_ARQ_IMG`, rejeitando indevidamente imagens no limite inferior exato de **R2** (`8 B` = `0,008 KB`)   | `OperacaoComMemeTest.carregarLsArqImageticDeveRespeitarLimitesDeTamanho(int, int)[2]` (linha `164` — `AssertionFailedError: expected: <1> but was: <0>`)         |
+| **2** | `manipularTamFnt`, linha `825`       | Remoção de `* FATOR_MARG` no denominador de `tamFntRefLarg`, eliminando a folga mínima obrigatória de `5%` no redimensionamento horizontal da legenda (**R5**) | `GenericoTest.manipularTamFntDeveManterOuReduzirProporcionalmenteComMargemDe5PorCento` (linha `127` — `AssertionFailedError: expected: <true> but was: <false>`) |
 
 ---
 
