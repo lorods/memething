@@ -103,7 +103,6 @@ Após validar os argumentos e listar as imagens/frases carregadas, o menu princi
 * **Testes automatizados JUnit 5 (padrão AAA):** localizados em `src/test/java/br/edu/uniritter/memething/` e executados via `mvn test` (Maven Surefire `3.5.2`).
 
 ### Registro das 2 Quebras de Propósito
-*(Executar após finalizar a suíte JUnit 5 em `src/test/java`, registrar abaixo quais testes falharam com `mvn test` e reverter as quebras antes da entrega)*
 
 | # | Método / Linha em `Main.java` | Alteração provocada de propósito | Teste(s) JUnit 5 que ficaram vermelhos (ou justificativa) |
 | :--- | :--- | :--- | :--- |
@@ -140,5 +139,3 @@ Após validar os argumentos e listar as imagens/frases carregadas, o menu princi
 
 ### Reflexão sobre o Uso de IA
 O uso do agente acelerou principalmente a revisão exaustiva de casos de borda, a exemplo da truncagem UTF-8 exatamente em `32.000` bytes sem corromper caracteres multibyte, diferenças de canal alfa em JPEGs/BMPs no `ImageIO.write`, proteção contra `EOF` no `Scanner` e combinação de `strip()` com filtro para o artefato `\uFEFF` possível em salvamentos de arquivos no Windows. Por outro lado, mostrou que sugestões tecnicamente funcionais do agente, demonstradas pelo envio de um `String[1]` mutável para simular retorno múltiplo e outros casos, nem sempre são a escolha mais legível para o estilo do projeto, demandando revisão crítica unitária e composta, questionamento das soluções propostas e validação prática de cada fluxo antes da adoção de estratégias compatíveis.
-
-*(Nota: atualizar a seção de Testes/Quebras de Propósito acima após rodar `mvn test` com os testes JUnit 5 finais).*
