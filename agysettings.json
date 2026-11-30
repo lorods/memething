@@ -1,0 +1,13 @@
+{
+  "agentMode": "",
+  "allowNonWorkspaceAccess": true,
+  "model": "Gemini 4 Carbon (High)",
+  "trustedWorkspaces": [
+    "~/Public",
+    "~/Devels/unr-ads/explordigifundtec/sem1/current/mousetrapbingo",
+    "~/Devels/standalone-unrads/memething",
+    "~/Devel(s)/standalone-unrads/memething",
+    "~/Devel(s)/standalone-unrads/memething/src"
+  ],
+  "useG1Credits": true
+}
