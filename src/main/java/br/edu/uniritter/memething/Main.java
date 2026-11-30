@@ -273,8 +273,8 @@ public class Main {
 			if (!escaneadr.hasNextLine())
 				return SINAL_ABORTO_OPERACIONAL;
 			String nomeCorFnt = escaneadr.nextLine();
-			nomeCorFnt = nomeCorFnt.strip().replaceAll("(?U)\\s+", "_").toUpperCase(Locale.ROOT);
-			Color corDisponivel = procurarCorFntLocal(nomeCorFnt);
+			nomeCorFnt = obterNomeCorFntNorm(nomeCorFnt);
+			Color corDisponivel = procurarCorFntLocal(nomeCorFnt, false);
 			if (corDisponivel == null)
 				System.out.printf(
 						"A cor que você informou não pôde ser localizada. Certifique-se de escrever a cor em inglês.\n");
@@ -312,6 +312,8 @@ public class Main {
 		boolean argTemArqFrase = false, argTemDirImg = false, ladoEdicaoEstaDef = false, conjArgEstaSuficiente = false;
 		String[] conjLegend = new String[0];
 		String ladoEdicaoVert = STR_VAZIA;
+		if (lsArg == null)
+			return false;
 		if (Arrays.asList(lsArg).contains(FLAG_MODO_REVISAO)) {
 			String[] lsArgAux = new String[0];
 			int controladrPos = -1;
@@ -704,15 +706,21 @@ public class Main {
 		return null;
 	}
 
-	static Color procurarCorFntLocal(String nomeCorFnt) {
+	static Color procurarCorFntLocal(String nomeCorFnt, boolean origAvulsa) {
 		if (nomeCorFnt == null || nomeCorFnt.length() == 0)
 			return null;
 		try {
-			Object corDeriv = Color.class.getField(nomeCorFnt).get(null);
+			Object corDeriv = Color.class.getField(
+					origAvulsa ? obterNomeCorFntNorm(nomeCorFnt) : nomeCorFnt)
+					.get(null);
 			return (corDeriv instanceof Color) ? Color.class.cast(corDeriv) : null;
 		} catch (NoSuchFieldException | IllegalAccessException e) {
 			return null;
 		}
+	}
+
+	static String obterNomeCorFntNorm(String nomeCorFnt) {
+		return nomeCorFnt.strip().replaceAll("(?U)\\s+", "_").toUpperCase(Locale.ROOT);
 	}
 
 	static Graphics desenharStringEmImg(BufferedImage imgAleat, String frase, String ladoVertEscrita,
