@@ -2,7 +2,7 @@
 
 **Unidade Curricular:** Algoritmos e Programação — Projeto Integrador A3 (2026/2)  
 **Rota escolhida:** Rota Estruturada (`src/main/java/br/edu/uniritter/memething/Main.java`)  
-**Cobertura:** `20` casos de teste executados (caminho feliz, modo `--help`, modo `--reviewtime`, valores-limite dos dois lados das regras **R1** a **R5** e entradas inválidas de linha de comando, arquivos e teclado), apoiados pelas `73` verificações automatizadas em `src/test/java/br/edu/uniritter/memething/`.
+**Cobertura:** `19` casos de teste executados (caminho feliz, modo `--help`, modo `--reviewtime`, valores-limite dos dois lados das regras **R1** a **R4** e entradas inválidas de linha de comando, arquivos e teclado), apoiados pelas `73` verificações automatizadas em `src/test/java/br/edu/uniritter/memething/`.
 
 > **Nota sobre caminhos:** nos resultados obtidos abaixo, `<workspace>` representa a pasta-raiz do projeto e `<user.home>` representa a pasta de perfil do usuário no sistema operacional.
 
@@ -41,7 +41,7 @@
 
 ---
 
-## 4. Valores-Limite das Regras R3, R4 e R5 (Argumentos CLI, Capacidade de `500` Imagens e Margem de `5%`)
+## 4. Valores-Limite das Regras R3 e R4  (Argumentos CLI e Capacidade de `500` Imagens)
 
 | ID       | Regra / Funcionalidade                                                                          | Entrada                                                                                                                                                                       | Resultado Esperado                                                                                                                                            | Resultado Obtido (execução real)                                                                                                                                                                                                                                                                                                                                                     |
 | :------- | :---------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -59,3 +59,63 @@
 | **CT17** | Validação com laço no menu principal (texto, negativo, zero, fora de faixa e `EOF`) | **Teclado no menu:** `texto_invalido` → `-5` → `0` → `9` → `EOF`                         | Não lançar `InputMismatchException` nem `NoSuchElementException`; pedir novo número ao ler texto, rejeitar inteiros fora de `1..4` reabrindo o menu e sair em `EOF`. | Em `texto_invalido`, consumiu a linha no `while (!escaneadr.hasNextByte())` e imprimiu `Opção inválida! Digite um número inteiro de 1 a 4 correspondente à devida opção: `; para `-5`, `0` e `9`, entrou no `default`, imprimiu `Opção inválida! Listando operações novamente...` (`retorno -2`); em `EOF`, retornou `-1` (`SINAL_ABORTO_OPERACIONAL`) sem exceção. |
 | **CT18** | Menu Opção `2` — Fonte inexistente ou em branco                                     | Opção `2` seguida de `"   "` e, em nova tentativa, `FonteInexistenteXYZ_999`             | Recusar a alteração sem erro em tempo de execução, informando que a fonte não foi encontrada e mantendo a configuração anterior.                                     | `procurarFntLocal` retornou `null`, o console exibiu `A fonte que você informou não pôde ser carregada de seu sistema.` e o atributo `TextAttribute.FAMILY` prévio permaneceu intacto.                                                                                                                                                                              |
 | **CT19** | Menu Opção `3` — Cor em português, inexistente ou constante `int` (`OPAQUE`)        | Após definir `yellow` na Opção `3`, enviar Opção `3` → `vermelho` e Opção `3` → `OPAQUE` | Recusar strings inválidas e constantes públicas não-`Color` de `java.awt.Color` (herdadas de `Transparency`) sem `ClassCastException`, preservando `Color.YELLOW`.   | `procurarCorFntLocal` barrou ambas pelo teste `corDeriv instanceof Color` retornando `null`, imprimiu `A cor que você informou não pôde ser localizada. Certifique-se de escrever a cor em inglês.` e preservou `TextAttribute.FOREGROUND = java.awt.Color[r=255,g=255,b=0]`.                                                                                       |
+
+---
+
+## 6. Preparação de Imagens e Artefatos com Tamanho Fixo
+
+Para fabricar arquivos nos valores-limite exatos de tamanho exigidos nos testes de fronteira (como `7 B`, `8 B`, `5000 KB` = `5.000.000 B` e `5.000.001 B`), foram combinados três recursos no ambiente de linha de comando:
+
+1. **Utilitário `dd`:** empregado tanto para copiar imagens válidas quanto para alocar contagens exatas de bytes em arquivos não imagem (por exemplo, com `bs=1` e `count=<bytes>`).
+2. **Operador de redirecionamento `>>`:** utilizado para mesclar/anexar a saída de `dd if=...` ao final de um arquivo preexistente, completando com precisão os bytes restantes até atingir o tamanho-alvo exato sem descaracterizar o cabeçalho e os pixels de uma imagem válida.
+3. **Síntese de imagem `.bmp` válida via `jshell`:** para formar uma imagem íntegra base com controle direto de tamanho (cabeçalho BMP de `54 bytes` + `3 bytes` por pixel RGB de `24 bits`), foi declarada e invocada no `jshell` a classe abaixo:
+
+```java
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.util.Random;
+
+public class RandomImageGenerator {
+
+    public static void main(String[] args) throws IOException {
+        int targetBytes = 102_400; // Example: ~100 KB
+        File outputFile = new File("random_image.bmp");
+
+        generateRandomImage(targetBytes, outputFile);
+        System.out.println("Generated image size: " + outputFile.length() + " bytes");
+    }
+
+    public static void generateRandomImage(int targetBytes, File output) throws IOException {
+        // A 24-bit BMP has a 54-byte header and uses 3 bytes per pixel
+        int headerSize = 54;
+        int bytesPerPixel = 3;
+
+        // Calculate total pixels needed (minimum 1x1)
+        int totalPixels = Math.max(1, (targetBytes - headerSize) / bytesPerPixel);
+
+        // Calculate square-ish dimensions
+        int width = (int) Math.sqrt(totalPixels);
+        int height = Math.max(1, totalPixels / width);
+
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Random random = new Random();
+
+        // Fill the image with random RGB colors
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int r = random.nextInt(256);
+                int g = random.nextInt(256);
+                int b = random.nextInt(256);
+                int rgb = (r << 16) | (g << 8) | b;
+                image.setRGB(x, y, rgb);
+            }
+        }
+
+        ImageIO.write(image, "bmp", output);
+    }
+}
+```
+
