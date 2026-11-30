@@ -33,6 +33,8 @@ bwrap \
 * **Não tentar escalar privilégios com su, sudo e afins**
 
 # Skills agênticas disponíveis
+Saída de `find ./* -wholename "*SKILL.md" `:
+
 ~/.gemini/antigravity-cli/builtin/skills/swarm_monitor/SKILL.md
 ~/.gemini/antigravity-cli/builtin/skills/generative_ui/SKILL.md
 ~/.gemini/antigravity-cli/builtin/skills/swarm_pane/SKILL.md
