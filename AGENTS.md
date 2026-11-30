@@ -3,9 +3,26 @@ A3 — Memething. Java 21+, Maven, JUnit5 e rota estruturada.
 # Onde está cada objeto
 * Análise: [docs/analise.md]()
 * Código: [src/main/java/br/edu/uniritter/memething/Main.java]()
+* Testes unitários: 
+* Casos de teste: 
 * README: [README.md]()
 
 # Regras
+* `agy` iniciado explicitamente com a flag --sandbox
+* Hard-block de escrita por meio de 
+```
+#!/bin/bash
+bwrap \
+  --ro-bind / / \
+  --tmpfs /tmp \
+  --dev /dev \
+  --proc /proc \
+  --bind ~/Devels/standalone-unrads/memething /tmp/tmpworkspacerepo \
+  --bind /usr/lib/jvm/java-21-openjdk/bin /tmp/tmpworkspacerepo/java21openjdkbin \
+  --chdir /tmp/tmpworkspacerepo \
+  /bin/bash -c "agy --sandbox 2>/dev/null"
+
+```
 * Modo assistente: o agente testa, indaga e confere — pode sugerir código, mas nunca autonomamente, sempre supervisionado
 * Regras de negócio são manipuladas em local reservado; o Main só registra o comprimento do vetor de argumentos passados pela linha de comando, invoca a rotina que a) lê a opção escolhida pelo usuário e a encaminha em diante ou b) exibe a ajuda se tiver sido passado o parâmetro `--help`.
 * Campos sempre `private static`; os constantes, também `final`
