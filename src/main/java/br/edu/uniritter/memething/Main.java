@@ -148,8 +148,8 @@ public class Main {
 	 * arquivos
 	 */
 
-	private static final String CAPTION_LS_FLAG = "--captionls", IMG_DIR_FLAG = "--imgdir", EDITED_EDGE_FLAG = "--edge",
-			FLAG_MODO_REVISAO = "--reviewtime", HELP_FLAG = "--help", DELIMIT_FRASE = ";", FNT_PADRAO = "SansSerif",
+	private static final String FLAG_CAPTION_LS = "--captionls", FLAG_IMG_DIR = "--imgdir", FLAG_BORDA_EDITADA = "--edge",
+			FLAG_MODO_REVISAO = "--reviewtime", FLAG_AJUDA = "--help", DELIMIT_FRASE = ";", FNT_PADRAO = "SansSerif",
 			COR_FNT_PADRAO = "black", STR_VAZIA = new String(), SEGMNT_FIXO_CAMINHO_MEME = ".memething/editado/meme_",
 			PREFIX_DIR_ESCRITA = System.getProperty("user.home");
 	private static final double FATOR_MARG = 1.05;
@@ -175,7 +175,7 @@ public class Main {
 
 	private static void execOperacionalizacao(int comprimMinArg, int comprimMaxArg, int comprimReal, String[] args)
 			throws IOException, NoSuchFieldException, IllegalArgumentException, IllegalAccessException {
-		if (Arrays.asList(args).contains(HELP_FLAG)) {
+		if (Arrays.asList(args).contains(FLAG_AJUDA)) {
 			System.out.printf(
 					"===Ajuda do programa===\nAbaixo, colchetes denotam um parâmetro facultativo:\n\n--imgdir <caminho>\tpasta que contém as imagens de amostra, uma sorteada por meme\n--captionls <caminho>\tarquivo com strings para a legenda separadas por ponto e vírgula\n[--edge <top|bottom>]\to lado vertical próximo do qual a legenda deve ser inserida\n[--reviewtime]\tperguntar se o valor sorteado deve ser descartado ou usado\n[--help]\texibir esta mensagem de ajuda e encerrar\n");
 			return;
@@ -204,7 +204,7 @@ public class Main {
 	static byte encaminharOpcaoMenu(Scanner escaneadr, AttributedString txtComAtr)
 			throws IOException, IllegalAccessException {
 		System.out.printf(
-				"As operações disponíveis neste programa são as seguintes:\n\n1 — Criar meme com as configurações atuais (será salvo em %s/%s)\n2 — Definir fonte tipográfica para os próximos memes (até o programa sair)\n3 — Definir cor da fonte tipográfica para os próximos memes (até o programa sair)\n4 — Encerrar programa\n\nDigite o código (1–4) correspondente à opção desejada: ",
+				"As operações disponíveis neste programa são as seguintes:\n\n1 — Criar meme com as configurações atuais (será salvo em %s/%s)\n2 — Definir fonte tipográfica para os próximos memes (até o programa sair)\n3 — Definir cor da fonte tipográfica para os próximos memes (até o programa sair)\n4 — Encerrar programa\n\nDigite o código (1–4) correspondente à opção desejada: ",	
 				PREFIX_DIR_ESCRITA, SEGMNT_FIXO_CAMINHO_MEME);
 		byte selecaoMenu = 0;
 		while (!escaneadr.hasNextByte()) {
@@ -341,7 +341,7 @@ public class Main {
 		File[] lsArq = new File[0], lsArqImgValid = new File[0];
 		for (int i = 1; i < comprimReal; i += SALTO_LACO_VARREDURA_ARG) {
 			if (!argTemDirImg) {
-				if (lsArg[(i - 1)].equals(IMG_DIR_FLAG)) {
+				if (lsArg[(i - 1)].equals(FLAG_IMG_DIR)) {
 					boolean temDir = new File(lsArg[i]).isDirectory();
 					if (temDir) {
 						File dirImg = new File(lsArg[i]);
@@ -393,7 +393,7 @@ public class Main {
 			}
 
 			if (!argTemArqFrase) {
-				if (lsArg[(i - 1)].equals(CAPTION_LS_FLAG)) {
+				if (lsArg[(i - 1)].equals(FLAG_CAPTION_LS)) {
 					if (new File(lsArg[i]).isFile()) {
 						conjLegend = validarArqFrase(lsArg[i]);
 						if (conjLegend == null)
@@ -408,7 +408,7 @@ public class Main {
 			}
 
 			if (!ladoEdicaoEstaDef) {
-				if (lsArg[(i - 1)].equals(EDITED_EDGE_FLAG)) {
+				if (lsArg[(i - 1)].equals(FLAG_BORDA_EDITADA)) {
 					ladoEdicaoVert = lsArg[i].equals(LadoEditavelImg.BAIXO.toString())
 							? LadoEditavelImg.BAIXO.toString()
 							: LadoEditavelImg.TOPO.toString();
