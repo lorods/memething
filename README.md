@@ -3,7 +3,7 @@
 **Unidade Curricular:** Algoritmos e Programação — Projeto Integrador A3 (2026/2)  
 **Rota escolhida:** **Rota Estruturada** *(classe principal `Main` com métodos `static`, vetores paralelos sincronizados e matriz 2D, utilizando apenas um agrupador técnico interno `OperacaoComMeme` para transporte de estado entre rotinas de CLI/menu)*  
 **Linguagem e Build:** Java SE 21 + Apache Maven + JUnit 5  
-**Integrante(s) — nome (matrícula):** Lorenzo Frydrich Rodrigues (1292624370) - Matheus Amaro Vettorazzi (12926111768) - Luis Henrique Damaceno (1292615642)
+**Integrante(s) — nome (matrícula):** Lorenzo Frydrich Rodrigues (1292624370) - Matheus Amaro Vettorazzi (12926111768) - Luis Henrique Damaceno (1292615642) - Arthur Dal Soler Radaelli (1292624285)
 
 ---
 
