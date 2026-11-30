@@ -2,7 +2,7 @@
 
 **Unidade Curricular:** Algoritmos e Programação — Projeto Integrador A3 (2026/2)  
 **Rota escolhida:** Rota Estruturada (`src/main/java/br/edu/uniritter/memething/Main.java`)  
-**Integrante(s) — nome (matrícula):** Lorenzo Frydrich Rodrigues (1292624370), Lorenzo Frydrich Rodrigues (1292624370) - Matheus Amaro Vettorazzi (12926111768) - Luis Henrique Damaceno (1292615642)
+**Integrante(s) — nome (matrícula):** Lorenzo Frydrich Rodrigues (1292624370), Lorenzo Frydrich Rodrigues (1292624370) - Matheus Amaro Vettorazzi (12926111768) - Luis Henrique Damaceno (1292615642) - Arthur Dal Soler Radaelli (1292624285)
 
 ---
 
