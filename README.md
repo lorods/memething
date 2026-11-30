@@ -67,7 +67,7 @@ Após validar os argumentos e listar as imagens/frases carregadas, o menu princi
 | **R3** | Quantidade e paridade de argumentos de linha de comando                         | `4` argumentos (sem `--reviewtime`) ou `5` (com `--reviewtime`)             | `6` argumentos (sem `--reviewtime`) ou `7` (com `--reviewtime`) | `COMPRIM_MIN_ARG`, `COMPRIM_MAX_ARG`, `COMPRIM_MIN_ARG_IMPAR`, `COMPRIM_MAX_ARG_PAR`, `SALTO_LACO_VARREDURA_ARG` | Fora do intervalo, contagem ímpar após extrair `--reviewtime` ou ausência de `--imgdir`/`--captionls`: aborta com `[ERRO FATAL]`                                                                               |
 | **R4** | Capacidade máxima de imagens carregadas no cadastro em memória                  | `1` imagem válida                                                           | `500` imagens válidas                                           | `COMPRIM_MIN_VET_IMG`, `COMPRIM_MAX_VET_IMG`                                                                     | Ao atingir `500` imagens válidas, interrompe a carga e emite `[AVISO]` caso ainda restem arquivos elegíveis na pasta                                                                                           |
 
-*(Regra complementar de diagramação: toda legenda mantém margem mínima de `5%` em relação às dimensões da imagem — `FATOR_MARG = 1.05` — reduzindo proporcionalmente o tamanho inicial `TAM_FNT_PADRAO = 100` quando necessário).*
+*(Regra R5 complementar de diagramação: toda legenda mantém margem mínima de `5%` em relação às dimensões da imagem — `FATOR_MARG = 1.05` — reduzindo proporcionalmente o tamanho inicial `TAM_FNT_PADRAO = 100` quando necessário).*
 
 ---
 
@@ -97,8 +97,8 @@ Após validar os argumentos e listar as imagens/frases carregadas, o menu princi
 
 | # | Método / Linha em `Main.java` | Alteração provocada de propósito | Teste(s) JUnit 5 que ficaram vermelhos (ou justificativa) |
 | :--- | :--- | :--- | :--- |
-| **1** | *(ex.: `obterTotalCarregavelArq`, linha 465)* | *(ex.: trocar `<=` por `<` ou alterar `COMPRIM_MAX_VET_IMG`)* | *(registrar resultado real obtido em `mvn test`)* |
-| **2** | *(ex.: `aferirAceitacaoBigDecParaImg` / `manipularTamFnt`)* | *(ex.: remover `* FATOR_MARG` no denominador da linha 825)* | *(registrar resultado real obtido em `mvn test`)* |
+| **1** | `carregarLsArqImagetic`, linha `498` | Troca de `== -1` por `<= 0` na comparação com `TAM_MIN_KB_ARQ_IMG`, rejeitando indevidamente imagens no limite inferior exato de **R2** (`8 B` = `0,008 KB`) |`OperacaoComMemeTest.carregarLsArqImageticDeveRespeitarLimitesDeTamanho(int, int)[2]` (linha `164` — `AssertionFailedError: expected: <1> but was: <0>`) |
+| **2** | `manipularTamFnt`, linha `825` | Remoção de `* FATOR_MARG` no denominador de `tamFntRefLarg`, eliminando a folga mínima obrigatória de `5%` no redimensionamento horizontal da legenda (**R5**) | `GenericoTest.manipularTamFntDeveManterOuReduzirProporcionalmenteComMargemDe5PorCento` (linha `127` — `AssertionFailedError: expected: <true> but was: <false>`)
 
 ---
 

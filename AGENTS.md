@@ -3,8 +3,8 @@ A3 — Memething. Java 21+, Maven, JUnit5 e rota estruturada.
 # Onde está cada objeto
 * Análise: [docs/analise.md]()
 * Código: [src/main/java/br/edu/uniritter/memething/Main.java]()
-* Testes unitários: 
-* Casos de teste: 
+* Testes unitários: [src/test/java/br/edu/uniritter/memething]()
+* Casos de teste:  
 * README: [README.md]()
 
 # Regras
