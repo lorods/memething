@@ -34,7 +34,7 @@ memething --imgdir <caminho_pasta_imagens> --captionls <caminho_arquivo_legendas
 
 ```bash
 # Declarar prefixo do Java para evitar que o mvn encontre uma VM incompatível no PATH
-# No Windows o prefixo será outro
+# Caminho abaixo refere-se a Linux; no Windows o prefixo será outro
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 
 # Para java e javac encontrarem o openjdk correto automaticamente, antes das demais versões porventura instaladas
