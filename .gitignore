@@ -2,6 +2,8 @@
 ./bin/
 ./.context/
 ./.agency/
+./docs/saidasuitetestagemjunit.txt
 /.context/
 /.agency/
 /target/
+/docs/saidasuitetestagemjunit.txt
